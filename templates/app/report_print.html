@@ -1,0 +1,24 @@
+{% extends "app/base.html" %}{% load ui static %}
+{% block title %}صورت مالی {{ per }}{% endblock %}
+{% block content %}
+<div class="page-head no-print"><div><h1>صورت مالی قابل چاپ</h1><div class="sub">در پنجره‌ی چاپ «ذخیره به‌صورت PDF» را انتخاب کنید.</div></div>
+  <div class="actions"><button class="btn" type="button" onclick="window.print()">{% icon "print" %}چاپ / PDF</button></div></div>
+<article class="card">
+  <div class="row"><img src="{% static 'brand/logo-160.png' %}" alt="" width="56" height="56"><div class="grow"><h2>{{ cur_b.name }}</h2><div class="muted small">صورت مالی {{ per|period }} · تهیه‌شده {{ now|jlong }}</div></div></div>
+  <table class="dt mt"><tbody>
+    <tr><td>شارژ صادرشده‌ی ماه</td><td class="num">{{ charged|money }}</td></tr>
+    <tr><td>وصول‌شده از شارژ ماه</td><td class="num">{{ collected|money }}</td></tr>
+    <tr><td>کل دریافتی ماه</td><td class="num">{{ t.income|money }}</td></tr>
+    <tr><td>کل هزینه‌ی ماه</td><td class="num">{{ t.spent|money }}</td></tr>
+    <tr><td><b>مانده‌ی ماه</b></td><td class="num"><b>{{ t.cash|money }}</b></td></tr>
+  </tbody></table>
+  <h3 class="mt">هزینه‌ها</h3>
+  <table class="dt mt-2"><thead><tr><th>تاریخ</th><th>شرح</th><th>دسته</th><th class="num">مبلغ</th></tr></thead><tbody>
+    {% for e in exps %}<tr><td>{{ e.date|jdate }}</td><td>{{ e.description|default:"—" }}</td><td>{{ e.get_category_display }}</td><td class="num">{{ e.amount|amount }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">—</td></tr>{% endfor %}
+  </tbody></table>
+  <h3 class="mt">تراز واحدها</h3>
+  <table class="dt mt-2"><thead><tr><th>واحد</th><th>مالک</th><th class="num">تراز (تومان)</th><th>وضعیت</th></tr></thead><tbody>
+    {% for u in units %}<tr><td>{{ u.number|fa }}</td><td>{{ u.owner_name|default:"—" }}</td><td class="num">{{ u.bal|absval|amount }}</td><td>{% balance_badge u.bal %}</td></tr>{% endfor %}
+  </tbody></table>
+</article>
+{% endblock %}

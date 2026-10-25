@@ -1,0 +1,18 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}نتیجه‌ی پرداخت{% endblock %}
+{% block auth %}
+<div class="card balance-card {% if intent.status == 'paid' %}settled{% else %}debt{% endif %}" role="status">
+  {% if intent.status == "paid" %}
+    {% badge "paid" "پرداخت موفق" %}
+    <div class="big">{{ intent.amount|amount }} <small>تومان</small></div>
+    <p class="small">کد رهگیری: <b class="ltr">{{ intent.ref_id }}</b></p>
+    {% if intent.provider == "sandbox" %}<p class="xs warnc">این تراکنش آزمایشی است و پولی جابه‌جا نشده.</p>{% endif %}
+    <div class="btn-row mt" style="justify-content:center"><a class="btn" href="/receipt/{{ intent.payment_id }}/">مشاهده‌ی رسید</a><a class="btn secondary" href="/me/">خانه</a></div>
+  {% else %}
+    {% badge "failed" "پرداخت انجام نشد" %}
+    <p class="mt">{{ intent.message|default:"تراکنش لغو شد یا توسط بانک تأیید نشد." }}</p>
+    <p class="xs muted">اگر مبلغی از حساب شما کم شده، طبق قوانین بانک ظرف ۷۲ ساعت برمی‌گردد.</p>
+    <a class="btn block mt" href="/me/">بازگشت</a>
+  {% endif %}
+</div>
+{% endblock %}

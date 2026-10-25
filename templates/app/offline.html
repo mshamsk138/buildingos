@@ -1,0 +1,9 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}بدون اینترنت{% endblock %}
+{% block auth %}
+<div class="card empty">
+  {% icon "wifi-off" %}<b>اتصال برقرار نیست</b>
+  اینترنت یا وای‌فای را بررسی کنید. هیچ پرداختی در حالت آفلاین انجام نمی‌شود.
+  <button class="btn block" type="button" onclick="location.reload()">تلاش دوباره</button>
+</div>
+{% endblock %}

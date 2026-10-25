@@ -1,0 +1,47 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}بیشتر{% endblock %}
+{% block content %}
+<div class="page-head"><div class="row"><span class="avatar" style="width:48px;height:48px;font-size:var(--fs-lg)">{{ user|initials }}</span>
+  <div><h1>{{ user|who }}</h1><div class="sub">{{ role_labels|join:"، " }}{% if cur_b %} · {{ cur_b.name }}{% endif %}</div></div></div></div>
+
+<section class="card hidden" data-install>
+  <div class="card-head"><h2>{% icon "download" %} نصب روی گوشی</h2></div>
+  <p class="muted small">برنامه را مثل یک اپ روی صفحه‌ی اصلی داشته باشید؛ تمام‌صفحه و سریع.</p>
+  <button type="button" class="btn block" data-install>نصب برنامه</button>
+</section>
+<section class="card" data-install-help>
+  <div class="card-head"><h2>{% icon "download" %} نصب روی اندروید</h2></div>
+  <p class="muted small">در کروم، منوی ⋮ را بزنید و <bdi>«Install app»</bdi> یا <bdi>«Add to Home screen»</bdi> را انتخاب کنید.</p>
+</section>
+
+{% if buildings|length > 1 %}
+<h2 class="section-title">ساختمان‌های من</h2>
+<section class="card"><form method="post" action="/switch/">{% csrf_token %}
+  {% for b in buildings %}<label class="check"><input type="radio" name="b" value="{{ b.pk }}"{% if b.pk == cur_b.pk %} checked{% endif %} onchange="this.form.submit()"> {{ b.name }}</label>{% endfor %}
+  <noscript><button class="btn sm">تغییر</button></noscript></form></section>
+{% endif %}
+
+<h2 class="section-title">نمایش</h2>
+<section class="card">
+  <fieldset class="seg"><legend>{% icon "text" "i-sm" %} اندازه‌ی متن</legend>
+    <label><input type="radio" name="textsize" value="md"><span>معمولی</span></label>
+    <label><input type="radio" name="textsize" value="lg"><span style="font-size:1.1rem">درشت</span></label>
+    <label><input type="radio" name="textsize" value="xl"><span style="font-size:1.22rem">خیلی درشت</span></label></fieldset>
+  <fieldset class="seg" style="margin-bottom:0"><legend>{% icon "moon" "i-sm" %} حالت نمایش</legend>
+    <label><input type="radio" name="theme" value="auto"><span>خودکار</span></label>
+    <label><input type="radio" name="theme" value="light"><span>روشن</span></label>
+    <label><input type="radio" name="theme" value="dark"><span>تیره</span></label></fieldset>
+</section>
+
+<h2 class="section-title">همه‌ی بخش‌ها</h2>
+<section class="card" style="padding:var(--s-1) var(--s-4)">
+  <ul class="menu-list">
+    {% for g in nav_groups %}{% for n in g.items %}<li><a href="{{ n.href }}"><span class="ic">{% icon n.icon %}</span>{{ n.label }}{% if n.badge %}<span class="badge badge-danger right">{{ n.badge|fa }}</span>{% endif %}</a></li>{% endfor %}{% endfor %}
+    {% if is_platform %}<li><a href="/platform/"><span class="ic">{% icon "layers" %}</span>پنل پلتفرم</a></li>{% endif %}
+    <li><a href="/notifications/"><span class="ic">{% icon "bell" %}</span>اعلان‌های من{% if unread_notifications %}<span class="badge badge-danger right">{{ unread_notifications|fa }}</span>{% endif %}</a></li>
+    <li><a href="/account/"><span class="ic">{% icon "user" %}</span>حساب کاربری و دستگاه‌ها</a></li>
+    <li><a href="/password/"><span class="ic">{% icon "key" %}</span>تغییر رمز</a></li>
+    <li><form method="post" action="/logout/">{% csrf_token %}<button type="submit" class="danger"><span class="ic">{% icon "logout" %}</span>خروج از حساب</button></form></li>
+  </ul>
+</section>
+{% endblock %}

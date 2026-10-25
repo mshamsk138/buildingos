@@ -1,0 +1,36 @@
+{% extends "app/base.html" %}{% load ui static %}
+{% block title %}رسید {{ p.receipt_no }}{% endblock %}
+{% block content %}
+<div class="receipt">
+  <section class="card">
+    <div class="head">
+      <img src="{% static 'brand/logo-160.png' %}" alt="" width="64" height="64" class="logo-light" style="margin:0 auto">
+      <img src="{% static 'brand/logo-on-dark-160.png' %}" alt="" width="64" height="64" class="logo-dark" style="margin:0 auto">
+      <h1 style="font-size:var(--fs-lg);margin-top:var(--s-2)">رسید {% if p.kind == "refund" %}بازپرداخت{% else %}پرداخت شارژ{% endif %}</h1>
+      <div class="muted small">{{ p.unit.building.name }}</div>
+      <div class="amount mt-2">{{ p.amount|money }}</div>
+      {% if p.is_void %}{% badge "void" %}<div class="small debt mt-2">باطل‌شده: {{ p.void_reason }}</div>{% else %}{% badge "paid" "ثبت‌شده" %}{% endif %}
+    </div>
+    <dl class="kv mt">
+      <dt>شماره رسید</dt><dd class="ltr">{{ p.receipt_no }}</dd>
+      <dt>واحد</dt><dd>{{ p.unit.number|fa }}{% if p.unit.owner_name %} — {{ p.unit.owner_name }}{% endif %}</dd>
+      <dt>تاریخ</dt><dd>{{ p.date|jlong }}</dd>
+      <dt>روش</dt><dd>{{ p.get_method_display }}</dd>
+      {% if p.reference %}<dt>شماره پیگیری</dt><dd class="ltr">{{ p.reference|fa }}</dd>{% endif %}
+      {% if p.intent %}<dt>کد رهگیری بانک</dt><dd class="ltr">{{ p.intent.ref_id }}</dd>{% endif %}
+      {% if p.note %}<dt>توضیح</dt><dd>{{ p.note }}</dd>{% endif %}
+      <dt>ثبت</dt><dd>{{ p.created|jdt }}</dd>
+    </dl>
+    <div class="btn-row mt no-print"><button class="btn secondary" type="button" onclick="window.print()">{% icon "print" %}چاپ / ذخیره PDF</button>
+      <a class="btn ghost" href="javascript:history.back()">بازگشت</a></div>
+  </section>
+  {% if can_void %}
+  <form method="post" action="/payments/{{ p.pk }}/void/" class="card mt no-print" data-confirm="این پرداخت باطل شود؟ از تراز واحد کم نمی‌شود و در لاگ ممیزی ثبت می‌شود.">{% csrf_token %}
+    <div class="card-head"><h2>ابطال پرداخت</h2></div>
+    <p class="small muted">فقط برای ثبت اشتباه. پرداخت آنلاین تأییدشده‌ی بانکی باطل نمی‌شود؛ «بازپرداخت» ثبت کنید.</p>
+    <div class="field"><label for="vr">دلیل ابطال</label><input id="vr" name="reason" required maxlength="200"></div>
+    <button class="btn sm danger" type="submit">ابطال</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

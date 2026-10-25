@@ -1,0 +1,112 @@
+{% load static ui %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{% endblock %} · {{ BRAND_NAME_FA }}</title>
+<meta name="description" content="{{ BRAND_NAME_FA }} — شارژ، پرداخت، اعلانات و امور ساختمان">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#087B56" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1814" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="any">
+<link rel="icon" href="{% static 'brand/favicon-32.png' %}" type="image/png">
+<link rel="apple-touch-icon" href="{% static 'brand/apple-touch-icon.png' %}">
+<link rel="preload" href="{% static 'buildings/fonts/Vazirmatn.woff2' %}" as="font" type="font/woff2" crossorigin>
+<script>try{var d=document.documentElement,s=localStorage.getItem("textsize"),t=localStorage.getItem("theme");if(s&&s!=="md")d.setAttribute("data-size",s);if(t&&t!=="auto")d.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="{% static 'app/tokens.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'app/app.css' %}?v=1">
+{% block head %}{% endblock %}
+</head>
+<body class="{% if bottom_nav %}has-bottom{% endif %} {% block bodyclass %}{% endblock %}">
+<a class="skip" href="#content">رفتن به محتوای اصلی</a>
+{% include "app/_icons.html" %}
+
+{% block shell %}
+<div class="shell">
+  {% if nav_groups %}
+  <aside class="sidebar" aria-label="منوی اصلی">
+    <div class="side-head">
+      <a class="brand-mark" href="/">
+        <img class="logo-light" src="{% static 'brand/logo-160.png' %}" alt="" width="36" height="36">
+        <img class="logo-dark" src="{% static 'brand/logo-on-dark-160.png' %}" alt="" width="36" height="36">
+        <span class="txt"><span class="t">{{ BRAND_NAME_FA }}</span><span class="s">{{ cur_b.name|default:"" }}</span></span>
+      </a>
+      <button type="button" class="icon-btn" data-toggle-sidebar aria-expanded="true" aria-label="جمع/باز کردن منو">{% icon "sidebar" %}</button>
+    </div>
+    <nav>
+      {% for g in nav_groups %}
+      <div class="side-group">
+        <h2>{{ g.name }}</h2>
+        {% for n in g.items %}<a class="side-link" href="{{ n.href }}"{% if n.on %} aria-current="page"{% endif %} title="{{ n.label }}">{% icon n.icon %}<span>{{ n.label }}</span>{% if n.badge %}<span class="count" aria-label="{{ n.badge }} مورد جدید">{{ n.badge|fa }}</span>{% endif %}</a>{% endfor %}
+      </div>
+      {% endfor %}
+      {% if is_platform %}
+      <div class="side-group"><h2>پلتفرم</h2>
+        <a class="side-link" href="/platform/"{% if request.path|slice:":10" == "/platform/" %} aria-current="page"{% endif %}>{% icon "layers" %}<span>پنل پلتفرم</span></a>
+      </div>
+      {% endif %}
+    </nav>
+    <div class="side-foot">
+      <a class="side-link" href="/account/">{% icon "user" %}<span>{{ user|who }}</span></a>
+      <form method="post" action="/logout/">{% csrf_token %}<button class="side-link" style="width:100%;border:0;background:none;cursor:pointer;font:inherit" type="submit">{% icon "logout" %}<span>خروج</span></button></form>
+    </div>
+  </aside>
+  {% endif %}
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-in">
+        <a class="brand-mark mobile-only" href="/">
+          <img class="logo-light" src="{% static 'brand/logo-160.png' %}" alt="" width="36" height="36">
+          <img class="logo-dark" src="{% static 'brand/logo-on-dark-160.png' %}" alt="" width="36" height="36">
+          <span style="min-width:0"><span class="t">{{ cur_b.name|default:BRAND_NAME_FA }}</span><span class="s">{{ role_labels|join:"، " }}</span></span>
+        </a>
+        {% if "unit.view" in perms %}
+        <form class="top-search" method="get" action="/units/" role="search">
+          {% icon "search" %}<label for="gq" class="sr-only">جستجوی واحد یا ساکن</label>
+          <input id="gq" name="q" type="search" placeholder="جستجوی واحد، مالک یا مستأجر…" autocomplete="off">
+        </form>
+        {% endif %}
+        <span class="grow"></span>
+        {% if my_buildings|length > 1 %}
+        <form method="post" action="/switch/">{% csrf_token %}
+          <label for="bsel" class="sr-only">انتخاب ساختمان</label>
+          <select id="bsel" class="bsel" name="b" data-autosubmit>
+            {% for x in my_buildings %}<option value="{{ x.pk }}"{% if x.pk == cur_b.pk %} selected{% endif %}>{{ x.name }}</option>{% endfor %}
+          </select>
+          <noscript><button class="btn sm">برو</button></noscript>
+        </form>
+        {% endif %}
+        <a class="icon-btn" href="/notifications/" aria-label="اعلان‌ها{% if unread_notifications %}، {{ unread_notifications }} خوانده‌نشده{% endif %}">{% icon "bell" %}{% if unread_notifications %}<span class="dot">{{ unread_notifications|fa }}</span>{% endif %}</a>
+        <a class="icon-btn desk-only" href="/account/" aria-label="حساب کاربری"><span class="avatar">{{ user|initials }}</span></a>
+      </div>
+    </header>
+
+    <div class="toasts" role="status" aria-live="polite">
+      {% for m in messages %}<div class="toast {{ m.tags }}"{% if m.tags == "error" %} role="alert"{% endif %}><span class="t">{{ m }}</span><button type="button" class="icon-btn" aria-label="بستن پیام">{% icon "x" %}</button></div>{% endfor %}
+    </div>
+
+    <main id="content" class="content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+{% if bottom_nav %}
+<nav class="bottom-nav" aria-label="منوی پایین">
+  <ul>
+  {% for n in bottom_nav %}
+    <li><a href="{{ n.href }}"{% if n.on %} aria-current="page"{% endif %}><span class="pill">{% icon n.icon %}</span><span>{{ n.label }}</span>{% if n.badge %}<span class="badge-dot" aria-label="{{ n.badge }} مورد جدید">{{ n.badge|fa }}</span>{% endif %}</a></li>
+  {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}
+
+{% block fab %}{% endblock %}
+{% block sheets %}{% endblock %}
+<script src="{% static 'app/app.js' %}?v=1" defer></script>
+{% block script %}{% endblock %}
+</body>
+</html>

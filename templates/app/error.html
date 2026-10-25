@@ -1,0 +1,9 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}{{ title }}{% endblock %}
+{% block auth %}
+<div class="card empty" role="alert">
+  {% if code == 403 %}{% icon "shield" %}{% elif code == 404 %}{% icon "search" %}{% else %}{% icon "alert" %}{% endif %}
+  <b>{{ title }}</b>{{ text }}
+  <div class="btn-row" style="justify-content:center"><a class="btn" href="/">صفحه‌ی اصلی</a><a class="btn secondary" href="javascript:history.back()">بازگشت</a></div>
+</div>
+{% endblock %}

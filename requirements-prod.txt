@@ -1,0 +1,3 @@
+-r requirements.txt
+psycopg[binary]>=3.1   # PostgreSQL
+redis>=5.0             # فقط اگر REDIS_URL تنظیم شود (کش مشترک بین چند پردازه)

@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}ممیزی — پلتفرم{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>لاگ ممیزی سراسری</h1></div></div>
+{% include "app/platform/_nav.html" %}
+<form class="filters" method="get"><label class="sr-only" for="pa">نوع عمل</label><input id="pa" name="a" value="{{ a }}" placeholder="پیشوند عمل، مثلاً auth یا payment" class="ltr" style="max-width:320px"><button class="btn sm secondary">فیلتر</button></form>
+<section class="card flush"><div class="table-wrap"><table class="dt stack"><thead><tr><th>زمان</th><th>ساختمان</th><th>کاربر</th><th>عمل</th><th>شرح</th><th>IP</th></tr></thead><tbody>
+  {% for e in page %}<tr><td data-label="زمان" class="muted">{{ e.created|jdt }}</td><td data-label="ساختمان">{{ e.building.name|default:"—" }}</td><td data-label="کاربر">{{ e.actor.username|default:"—" }}</td>
+    <td data-label="عمل"><code class="xs">{{ e.action }}</code></td><td data-label="شرح">{{ e.summary|fa }}</td><td data-label="IP" class="ltr xs">{{ e.ip|default:"" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">رویدادی نیست.</td></tr>{% endfor %}</tbody></table></div></section>
+{% include "app/_pager.html" %}
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ cur_b.name }}</h1><div class="sub">{{ period|period }} · {{ unit_count|fa }} واحد فعال</div></div>
+  <div class="actions desk-only">
+    {% if "finance.edit" in perms %}<button type="button" class="btn" data-open="pay-sheet">{% icon "wallet" %}ثبت پرداخت</button>{% endif %}
+    {% if "charge.issue" in perms %}<a class="btn secondary" href="/charges/new/">{% icon "receipt" %}صدور شارژ</a>{% endif %}
+  </div>
+</div>
+
+<section aria-label="خلاصه‌ی مالی" class="metrics">
+  <div class="metric hero">
+    <span class="lbl">موجودی صندوق</span>
+    <span class="val">{{ t.cash|amount }} <small>تومان</small></span>
+    <span class="hint">دریافتی {{ t.income|money }} − هزینه {{ t.spent|money }}</span>
+  </div>
+  <a class="metric tone-danger" href="/units/?f=debt">
+    <span class="lbl">{% icon "alert" "i-sm" %}طلب ساختمان از واحدها</span>
+    <span class="val">{{ rec.debt|amount }} <small>تومان</small></span>
+    <span class="hint">{{ rec.debtors|fa }} واحد بدهکار</span>
+  </a>
+  <div class="metric">
+    <span class="lbl">وصول شارژ {{ period|period }}</span>
+    <span class="val">{% if rate is not None %}{{ rate|fa }}٪{% else %}—{% endif %}</span>
+    <span class="hint">{{ collected|amount }} از {{ charged|amount }}</span>
+  </div>
+</section>
+
+{% if attention %}
+<h2 class="section-title">نیاز به توجه</h2>
+<div class="attention">
+  {% for a in attention %}<a class="t-{{ a.tone }}" href="{{ a.href }}">{% icon a.icon %}{{ a.text|fa }}</a>{% endfor %}
+</div>
+{% endif %}
+
+<h2 class="section-title mobile-only">کارهای سریع</h2>
+<div class="quick mobile-only">
+  {% if "finance.edit" in perms %}<button type="button" data-open="pay-sheet"><span class="ic">{% icon "wallet" %}</span>ثبت پرداخت</button>{% endif %}
+  {% if "charge.issue" in perms %}<a href="/charges/new/"><span class="ic">{% icon "receipt" %}</span>صدور شارژ</a>{% endif %}
+  {% if "finance.edit" in perms %}<a href="/expenses/new/"><span class="ic">{% icon "invoice" %}</span>ثبت هزینه</a>{% endif %}
+  {% if "notice.manage" in perms %}<a href="/notices/new/"><span class="ic">{% icon "megaphone" %}</span>اعلان جدید</a>{% else %}<a href="/reports/"><span class="ic">{% icon "chart" %}</span>گزارش</a>{% endif %}
+</div>
+
+<div class="grid split mt">
+  <section class="card" aria-labelledby="trend-h">
+    <div class="card-head"><h2 id="trend-h">دریافتی و هزینه‌ی ۶ ماه اخیر</h2><a class="more" href="/reports/">گزارش کامل</a></div>
+    <div class="bars" role="img" aria-label="نمودار دریافتی و هزینه؛ جدول داده در ادامه">
+      {% for r in series %}<div class="col"><div class="pair"><span class="b in" style="height:{{ r.hi }}%"></span><span class="b out" style="height:{{ r.hs }}%"></span></div><span class="lbl">{{ r.label }}</span></div>{% endfor %}
+    </div>
+    <div class="legend"><span><i style="background:var(--primary)"></i>دریافتی</span><span><i style="background:var(--brand-blue)"></i>هزینه</span></div>
+    <details class="mt small"><summary class="muted">نمایش اعداد</summary>
+      <table class="dt"><thead><tr><th>ماه</th><th class="num">دریافتی</th><th class="num">هزینه</th></tr></thead><tbody>
+      {% for r in series %}<tr><td>{{ r.p|period }}</td><td class="num">{{ r.income|amount }}</td><td class="num">{{ r.spent|amount }}</td></tr>{% endfor %}
+      </tbody></table></details>
+  </section>
+
+  <section class="card" aria-labelledby="debt-h">
+    <div class="card-head"><h2 id="debt-h">بیشترین بدهی</h2><a class="more" href="/units/?f=debt">همه</a></div>
+    <ul class="list">
+      {% for u in top_debtors %}<li><a class="li" href="/units/{{ u.pk }}/"><span class="lead-ic">{% icon "building" %}</span><span class="main"><b>واحد {{ u.number|fa }}</b><span class="meta">{{ u.owner_name|default:"—" }}</span></span><span class="amt debt">{{ u.bal|amount }}</span></a></li>
+      {% empty %}<li class="empty" style="display:block">{% icon "check" %}<b>بدهی‌ای نیست</b>همه‌ی واحدها تسویه‌اند.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="grid g2 mt">
+  <section class="card" aria-labelledby="pay-h">
+    <div class="card-head"><h2 id="pay-h">آخرین پرداخت‌ها</h2><a class="more" href="/payments/">همه</a></div>
+    <ul class="list">
+      {% for p in payments %}<li><a class="li" href="/receipt/{{ p.pk }}/"><span class="main"><b>واحد {{ p.unit.number|fa }}</b><span class="meta">{{ p.date|jlong }} · {{ p.get_method_display }}{% if p.kind == "refund" %} · بازپرداخت{% endif %}</span></span><span class="amt {% if p.kind == 'refund' %}debt{% else %}okc{% endif %}">{{ p.amount|amount }}</span></a></li>
+      {% empty %}<li class="empty" style="display:block">هنوز پرداختی ثبت نشده.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card" aria-labelledby="exp-h">
+    <div class="card-head"><h2 id="exp-h">آخرین هزینه‌ها</h2><a class="more" href="/expenses/">همه</a></div>
+    <ul class="list">
+      {% for e in expenses %}<li><a class="li" href="/expenses/{{ e.pk }}/"><span class="main"><b>{{ e.description|default:e.get_category_display }}</b><span class="meta">{{ e.date|jlong }} · {{ e.get_category_display }}</span></span>{% if e.status != "approved" %}{% badge e.status %}{% endif %}<span class="amt">{{ e.amount|amount }}</span></a></li>
+      {% empty %}<li class="empty" style="display:block">هزینه‌ای ثبت نشده.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block sheets %}{% include "app/_pay_sheet.html" %}{% endblock %}

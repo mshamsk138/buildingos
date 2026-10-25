@@ -1,0 +1,20 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}صدور شارژ{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>صدور شارژ</h1><div class="sub">هر صدور اول پیش‌نمایش می‌شود و بعد از تأیید شما نهایی می‌شود.</div></div>
+  {% if can_issue %}<div class="actions"><a class="btn" href="/charges/new/">{% icon "plus" %}صدور جدید</a></div>{% endif %}
+</div>
+<section class="card flush"><div class="table-wrap"><table class="dt stack">
+  <thead><tr><th>دوره</th><th>عنوان</th><th>روش</th><th>سررسید</th><th class="num">جمع</th><th>وضعیت</th></tr></thead><tbody>
+  {% for b in page %}<tr>
+    <td data-label="دوره"><a class="rowlink" href="/charges/{{ b.pk }}/">{{ b.period|period }}</a></td>
+    <td data-label="عنوان">{{ b.title }}{% if b.legacy %} <span class="xs muted">(نسخه‌ی قبل)</span>{% endif %}</td>
+    <td data-label="روش" class="small muted">{{ b.get_method_display|truncatechars:34 }}</td>
+    <td data-label="سررسید">{{ b.due_date|jdate|default:"—" }}</td>
+    <td data-label="جمع" class="num">{% if b.status == "draft" %}—{% else %}{{ b.n|default:0|amount }}{% endif %}</td>
+    <td data-label="وضعیت">{% badge b.status %}</td></tr>
+  {% empty %}<tr><td colspan="6"><div class="empty">{% icon "receipt" %}<b>هنوز شارژی صادر نشده</b>{% if can_issue %}<a class="btn" href="/charges/new/">اولین صدور</a>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include "app/_pager.html" %}
+{% endblock %}

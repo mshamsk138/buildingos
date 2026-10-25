@@ -1,0 +1,35 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}واحدها{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>واحدها</h1><div class="sub">{{ count|fa }} واحد نمایش داده می‌شود</div></div>
+  {% if can_edit %}<div class="actions"><a class="btn secondary" href="/units/bulk/">ساخت خودکار</a><a class="btn" href="/units/new/">{% icon "plus" %}واحد جدید</a></div>{% endif %}
+</div>
+<form class="filters" method="get" role="search">
+  <div class="search">{% icon "search" %}<label for="uq" class="sr-only">جستجو</label><input id="uq" type="search" name="q" value="{{ q }}" placeholder="شماره واحد، مالک یا مستأجر…"></div>
+  <input type="hidden" name="f" value="{{ f }}">
+</form>
+<nav class="chips mb" aria-label="فیلتر وضعیت مالی">
+  <a class="chip" href="?q={{ q|urlencode }}"{% if not f %} aria-current="true"{% endif %}>همه</a>
+  <a class="chip" href="?f=debt&q={{ q|urlencode }}"{% if f == "debt" %} aria-current="true"{% endif %}>بدهکار</a>
+  <a class="chip" href="?f=settled&q={{ q|urlencode }}"{% if f == "settled" %} aria-current="true"{% endif %}>تسویه</a>
+  <a class="chip" href="?f=credit&q={{ q|urlencode }}"{% if f == "credit" %} aria-current="true"{% endif %}>بستانکار</a>
+  {% if can_edit %}<a class="chip" href="?f=inactive"{% if f == "inactive" %} aria-current="true"{% endif %}>غیرفعال</a>{% endif %}
+</nav>
+{% for floor, rows in floors %}
+  <h2 class="floor-label">{% if floor == 0 %}همکف{% elif floor < 0 %}زیرزمین {{ floor|absval|fa }}{% else %}طبقه {{ floor|fa }}{% endif %}</h2>
+  <div class="units-grid">
+    {% for u in rows %}
+    <a class="unit-card {% if u.bal > 0 %}debt{% elif u.bal < 0 %}credit{% else %}ok{% endif %}" href="/units/{{ u.pk }}/"
+       aria-label="واحد {{ u.number }}، {{ u.owner_name|default:'بدون مالک' }}، {% if u.bal > 0 %}بدهکار {{ u.bal|money }}{% elif u.bal < 0 %}بستانکار{% else %}تسویه{% endif %}">
+      <b>واحد {{ u.number|fa }}{% if u.block %} <span class="xs muted">{{ u.block }}</span>{% endif %}</b>
+      <span class="who">{{ u.owner_name|default:"—" }}{% if u.tenant_name %} · مستأجر: {{ u.tenant_name }}{% endif %}</span>
+      {% balance_badge u.bal %}
+    </a>
+    {% endfor %}
+  </div>
+{% empty %}
+  <div class="card empty">{% icon "building" %}<b>واحدی پیدا نشد</b>
+    {% if can_edit and not q and not f %}اولین واحدها را بسازید.<br><a class="btn" href="/units/bulk/">ساخت خودکار واحدها</a>{% else %}فیلتر یا جستجو را تغییر دهید.{% endif %}</div>
+{% endfor %}
+{% endblock %}

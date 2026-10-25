@@ -1,0 +1,29 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}پرداخت‌ها{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>پرداخت‌ها</h1><div class="sub">جمع دریافتی معتبر در این فیلتر: <b class="okc">{{ sum|money }}</b></div></div>
+  {% if can_edit %}<div class="actions"><button type="button" class="btn" data-open="pay-sheet" data-hash="new">{% icon "plus" %}ثبت پرداخت</button></div>{% endif %}
+</div>
+<form class="filters" method="get">
+  <div class="search">{% icon "search" %}<label class="sr-only" for="pq">جستجو</label><input id="pq" type="search" name="q" value="{{ q }}" placeholder="شماره واحد، رسید یا پیگیری…"></div>
+  <label class="sr-only" for="pm">روش</label><select id="pm" name="m" onchange="this.form.submit()"><option value="">همه‌ی روش‌ها</option>{% for k, l in methods %}<option value="{{ k }}"{% if m == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <label class="sr-only" for="pp">ماه</label><select id="pp" name="p" onchange="this.form.submit()"><option value="">همه‌ی ماه‌ها</option>{% for x in periods %}<option value="{{ x }}"{% if p == x %} selected{% endif %}>{{ x|period }}</option>{% endfor %}</select>
+  <label class="sr-only" for="pk">نوع</label><select id="pk" name="k" onchange="this.form.submit()"><option value="">دریافت و بازپرداخت</option><option value="refund"{% if k == "refund" %} selected{% endif %}>فقط بازپرداخت</option><option value="void"{% if k == "void" %} selected{% endif %}>باطل‌شده‌ها</option></select>
+  <noscript><button class="btn sm">اعمال</button></noscript>
+</form>
+<section class="card flush"><div class="table-wrap"><table class="dt stack">
+  <thead><tr><th>رسید</th><th>تاریخ</th><th>واحد</th><th>نوع</th><th>روش</th><th class="num">مبلغ (تومان)</th><th>ثبت‌کننده</th></tr></thead><tbody>
+  {% for x in page %}<tr class="{% if x.is_void %}void{% endif %}">
+    <td data-label="رسید"><a class="rowlink" href="/receipt/{{ x.pk }}/">{{ x.receipt_no }}</a></td>
+    <td data-label="تاریخ">{{ x.date|jdate }}</td>
+    <td data-label="واحد"><a href="/units/{{ x.unit.pk }}/">{{ x.unit.number|fa }}</a></td>
+    <td data-label="نوع">{% if x.is_void %}{% badge "void" %}{% elif x.kind == "refund" %}{% badge "pending" "بازپرداخت" %}{% else %}دریافت{% endif %}</td>
+    <td data-label="روش">{{ x.get_method_display }}</td>
+    <td class="num" data-label="مبلغ">{{ x.amount|amount }}</td>
+    <td data-label="ثبت‌کننده" class="muted">{{ x.created_by|who:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty">{% icon "wallet" %}<b>پرداختی پیدا نشد</b>{% if can_edit %}پرداخت نقدی یا کارت‌به‌کارت را از دکمه‌ی «ثبت پرداخت» وارد کنید.{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include "app/_pager.html" %}
+{% endblock %}
+{% block sheets %}{% include "app/_pay_sheet.html" %}{% endblock %}

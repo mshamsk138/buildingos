@@ -1,0 +1,23 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}ثبت هزینه{% endblock %}
+{% block content %}
+<div style="max-width:720px">
+<div class="crumbs"><a href="/expenses/">هزینه‌ها</a> › جدید</div>
+<div class="page-head"><h1>ثبت هزینه</h1></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  <div class="field"><label for="x-cat">دسته <span class="req">*</span></label>
+    <select id="x-cat" name="category" required><option value="">انتخاب…</option>{% for k, l in cats %}<option value="{{ k }}"{% if form.category == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="x-amt">مبلغ (تومان) <span class="req">*</span></label><input id="x-amt" class="money" name="amount" inputmode="numeric" required value="{{ form.amount|default:'' }}" autocomplete="off">
+    <div class="amount-words" data-words-for="x-amt"></div></div>
+  {% include "app/_jdate.html" with prefix="date" label="تاریخ" jp=date required=True %}
+  <div class="fgrid">
+    <div class="field"><label for="x-desc">شرح</label><input id="x-desc" name="description" maxlength="200" value="{{ form.description|default:'' }}" placeholder="مثلاً سرویس ماهانه‌ی آسانسور"></div>
+    <div class="field"><label for="x-vendor">فروشنده / پیمانکار</label><input id="x-vendor" name="vendor" maxlength="100" value="{{ form.vendor|default:'' }}"></div>
+  </div>
+  <div class="field"><label for="x-inv">عکس یا PDF فاکتور</label><input id="x-inv" type="file" name="invoice" accept=".jpg,.jpeg,.png,.webp,.pdf" capture="environment">
+    <div class="hint">حداکثر ۵ مگابایت. در گوشی می‌توانید مستقیم عکس بگیرید.</div></div>
+  {% if "expense.approve" not in perms %}<p class="alert info">{% icon "info" %}<span>هزینه پس از تأیید مدیر در حساب ساختمان منظور می‌شود.</span></p>{% endif %}
+  <div class="btn-row"><button class="btn" type="submit">ثبت هزینه</button><a class="btn ghost" href="/expenses/">انصراف</a></div>
+</form>
+</div>
+{% endblock %}

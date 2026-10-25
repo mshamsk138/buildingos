@@ -1,0 +1,9 @@
+[Unit]
+Description=Run BuildingOS daily jobs at 09:00 Tehran
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Tehran
+Persistent=true
+
+[Install]
+WantedBy=timers.target

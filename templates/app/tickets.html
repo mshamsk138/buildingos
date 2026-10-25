@@ -1,0 +1,32 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}درخواست‌ها{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% if manage %}درخواست‌های ساکنین{% else %}درخواست‌های من{% endif %}</h1><div class="sub">{{ open_count|fa }} درخواست باز</div></div>
+  {% if not manage %}<div class="actions"><a class="btn" href="/tickets/new/">{% icon "plus" %}درخواست جدید</a></div>{% endif %}
+</div>
+<nav class="chips mb" aria-label="فیلتر وضعیت">
+  <a class="chip" href="?f=open"{% if f == "open" %} aria-current="true"{% endif %}>باز <span class="n">{{ open_count|fa }}</span></a>
+  <a class="chip" href="?f=resolved"{% if f == "resolved" %} aria-current="true"{% endif %}>رفع‌شده <span class="n">{{ counts.resolved|fa }}</span></a>
+  <a class="chip" href="?f=closed"{% if f == "closed" %} aria-current="true"{% endif %}>بسته <span class="n">{{ counts.closed|fa }}</span></a>
+  <a class="chip" href="?f=all"{% if f == "all" %} aria-current="true"{% endif %}>همه</a>
+</nav>
+{% if manage %}
+<form class="filters" method="get"><input type="hidden" name="f" value="{{ f }}">
+  <div class="search">{% icon "search" %}<label class="sr-only" for="tq">جستجو</label><input id="tq" type="search" name="q" value="{{ q }}" placeholder="موضوع یا شماره واحد…"></div>
+  <label class="sr-only" for="tp">اولویت</label><select id="tp" name="pr" onchange="this.form.submit()"><option value="">همه‌ی اولویت‌ها</option>{% for k, l in priorities %}<option value="{{ k }}"{% if pr == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+</form>
+{% endif %}
+<section class="card">
+  <ul class="list">
+  {% for t in rows %}
+    <li><a class="li" href="/tickets/{{ t.pk }}/">
+      <span class="lead-ic">{% icon "wrench" %}</span>
+      <span class="main"><span class="t">{{ t.title }}</span><span class="meta">واحد {{ t.unit.number|fa }} · {{ t.get_category_display }} · {{ t.created|jlong }}{% if t.assignee %} · مسئول: {{ t.assignee|who }}{% endif %}</span></span>
+      {% if t.priority in "high urgent" %}{% badge t.priority %}{% endif %}{% badge t.status %}
+    </a></li>
+  {% empty %}<li class="empty" style="display:block">{% icon "inbox" %}<b>درخواستی در این بخش نیست</b>{% if not manage %}<a class="btn" href="/tickets/new/">ثبت درخواست</a>{% endif %}</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}
+{% block fab %}{% if not manage %}<a class="btn fab" href="/tickets/new/">{% icon "plus" %}درخواست جدید</a>{% endif %}{% endblock %}

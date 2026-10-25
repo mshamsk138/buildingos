@@ -1,0 +1,63 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}اطلاعات و تنظیمات ساختمان{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>اطلاعات و تنظیمات ساختمان</h1><div class="sub">تغییر نرخ‌ها روی شارژهای صادرشده‌ی قبلی اثری ندارد.</div></div>
+  <div class="actions"><a class="btn secondary" href="/audit/">{% icon "shield" %}لاگ ممیزی</a></div></div>
+<div class="grid g2">
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="a" value="info">
+  <div class="card-head"><h2>مشخصات و نرخ شارژ</h2></div>
+  <div class="field"><label for="s-name">نام ساختمان</label><input id="s-name" name="name" value="{{ b.name }}" required maxlength="100"></div>
+  <div class="fgrid">
+    <div class="field"><label for="s-city">شهر</label><input id="s-city" name="city" value="{{ b.city }}"></div>
+    <div class="field"><label for="s-postal">کد پستی</label><input id="s-postal" name="postal_code" value="{{ b.postal_code }}" inputmode="numeric" class="ltr"></div>
+  </div>
+  <div class="field"><label for="s-addr">نشانی</label><textarea id="s-addr" name="address" style="min-height:80px">{{ b.address }}</textarea></div>
+  <div class="fgrid">
+    <div class="field"><label for="s-fixed">شارژ ثابت هر واحد (تومان)</label><input id="s-fixed" class="money" name="fixed_charge" value="{{ b.fixed_charge }}" inputmode="numeric"></div>
+    <div class="field"><label for="s-m2">شارژ هر متر (تومان)</label><input id="s-m2" class="money" name="charge_per_m2" value="{{ b.charge_per_m2 }}" inputmode="numeric"></div>
+    <div class="field"><label for="s-due">روز سررسید در ماه</label><input id="s-due" name="due_day" value="{{ b.due_day }}" inputmode="numeric"><div class="hint">۱ تا ۲۹</div></div>
+  </div>
+  <div class="field"><label for="s-tr">شفافیت مالی برای ساکنین</label>
+    <select id="s-tr" name="transparency">{% for k, l in b.TRANSPARENCY %}<option value="{{ k }}"{% if b.transparency == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">ذخیره</button>
+</form>
+
+<div class="stack">
+  <section class="card" id="contacts">
+    <div class="card-head"><h2>تماس‌های مهم</h2><span class="xs muted right">ساکنین می‌بینند</span></div>
+    <ul class="list">{% for c in b.contacts.all %}<li><span class="main"><b>{{ c.title }}</b><span class="meta">{{ c.name }} · {{ c.phone|fa }}</span></span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="a" value="contact_del"><input type="hidden" name="id" value="{{ c.pk }}"><button class="icon-btn" aria-label="حذف {{ c.title }}">{% icon "trash" %}</button></form></li>
+      {% empty %}<li class="muted small">مثلاً: مدیر ساختمان، سرویس آسانسور، تأسیسات</li>{% endfor %}</ul>
+    <form method="post" class="fgrid mt">{% csrf_token %}<input type="hidden" name="a" value="contact">
+      <div class="field"><label for="c-t">عنوان</label><input id="c-t" name="title" required maxlength="60"></div>
+      <div class="field"><label for="c-n">نام</label><input id="c-n" name="name" maxlength="80"></div>
+      <div class="field"><label for="c-p">تلفن</label><input id="c-p" name="phone" required inputmode="tel" class="ltr"></div>
+      <div class="field" style="align-self:end"><button class="btn sm secondary" type="submit">افزودن</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>امکانات مشاع</h2></div>
+    <ul class="list">{% for f in b.facilities.all %}<li><span class="main"><b>{{ f.name }}</b><span class="meta">{{ f.note }}</span></span>
+      <form method="post">{% csrf_token %}<input type="hidden" name="a" value="facility_del"><input type="hidden" name="id" value="{{ f.pk }}"><button class="icon-btn" aria-label="حذف {{ f.name }}">{% icon "trash" %}</button></form></li>
+      {% empty %}<li class="muted small">مثلاً: لابی، پارکینگ مهمان، استخر</li>{% endfor %}</ul>
+    <form method="post" class="fgrid mt">{% csrf_token %}<input type="hidden" name="a" value="facility">
+      <div class="field"><label for="fa-n">نام</label><input id="fa-n" name="name" required maxlength="80"></div>
+      <div class="field"><label for="fa-o">توضیح</label><input id="fa-o" name="note" maxlength="200"></div>
+      <div class="field" style="align-self:end"><button class="btn sm secondary" type="submit">افزودن</button></div>
+    </form>
+  </section>
+  <section class="card" id="docs">
+    <div class="card-head"><h2>اسناد ساختمان</h2></div>
+    <ul class="list">{% for d in b.documents.all %}<li><span class="lead-ic">{% icon "file" %}</span><span class="main"><a href="/documents/{{ d.pk }}/"><b>{{ d.title }}</b></a><span class="meta">{{ d.get_visibility_display }} · {{ d.created|jlong }}</span></span>
+      <form method="post" data-confirm="سند حذف شود؟">{% csrf_token %}<input type="hidden" name="a" value="doc_del"><input type="hidden" name="id" value="{{ d.pk }}"><button class="icon-btn" aria-label="حذف {{ d.title }}">{% icon "trash" %}</button></form></li>
+      {% empty %}<li class="muted small">صورت‌جلسه، قرارداد نگهداری، بیمه…</li>{% endfor %}</ul>
+    <form method="post" enctype="multipart/form-data" class="mt">{% csrf_token %}<input type="hidden" name="a" value="doc">
+      <div class="fgrid"><div class="field"><label for="d-t">عنوان</label><input id="d-t" name="title" required maxlength="120"></div>
+        <div class="field"><label for="d-v">دسترسی</label><select id="d-v" name="visibility"><option value="managers">فقط مدیران</option><option value="members">همه‌ی اعضا</option></select></div></div>
+      <div class="field"><label for="d-f">فایل (PDF یا عکس، حداکثر ۵ مگابایت)</label><input id="d-f" type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.webp"></div>
+      <button class="btn sm secondary" type="submit">بارگذاری</button>
+    </form>
+  </section>
+</div>
+</div>
+{% endblock %}

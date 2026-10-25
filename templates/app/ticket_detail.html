@@ -1,0 +1,62 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/tickets/">درخواست‌ها</a> › جزئیات</div>
+<div class="page-head">
+  <div><h1>{{ t.title }}</h1><div class="sub">واحد {{ t.unit.number|fa }} · {{ t.get_category_display }} · {{ t.created|jdt }}</div></div>
+  <div class="actions">{% badge t.priority %}{% badge t.status %}</div>
+</div>
+<div class="grid split">
+  <div class="stack">
+    {% if t.text or images %}<section class="card">
+      {% if t.text %}<p style="white-space:pre-line">{{ t.text }}</p>{% endif %}
+      {% if images %}<div class="row mt">{% for im in images %}<a href="/tickets/{{ t.pk }}/img/{{ im.pk }}/" target="_blank" rel="noopener"><img src="/tickets/{{ t.pk }}/img/{{ im.pk }}/" alt="عکس پیوست {{ forloop.counter }}" width="96" height="96" style="object-fit:cover;border-radius:var(--r-md)"></a>{% endfor %}</div>{% endif %}
+    </section>{% endif %}
+
+    <section class="card" aria-labelledby="tl-h">
+      <div class="card-head"><h2 id="tl-h">روند پیگیری</h2></div>
+      <ol class="timeline">
+        {% for e in events %}
+        <li class="{% if e.internal %}internal{% endif %}">
+          <span class="who">{{ e.actor|who:"سیستم" }}</span>
+          <span class="when"> · {{ e.created|jdt }}{% if e.internal %} · یادداشت داخلی{% endif %}</span>
+          {% if e.kind == "created" %}<div class="msg">درخواست ثبت شد.</div>
+          {% elif e.kind == "status" %}<div class="msg">وضعیت: {% badge e.old_status %} ← {% badge e.new_status %}{% if e.text %}<br>{{ e.text }}{% endif %}</div>
+          {% else %}<div class="msg">{{ e.text }}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      <form method="post" class="mt">{% csrf_token %}
+        <div class="field"><label for="cm">پیام</label><textarea id="cm" name="text" required maxlength="2000" style="min-height:90px"></textarea></div>
+        <div class="btn-row"><button class="btn sm" type="submit" name="a" value="comment">ارسال پیام</button>
+          {% if manage %}<button class="btn sm secondary" type="submit" name="a" value="note">ثبت یادداشت داخلی (ساکن نمی‌بیند)</button>{% endif %}</div>
+      </form>
+    </section>
+  </div>
+  <div class="stack">
+    {% if manage %}
+    {% if nexts %}<section class="card"><div class="card-head"><h2>تغییر وضعیت</h2></div>
+      <form method="post">{% csrf_token %}<input type="hidden" name="a" value="status">
+        <div class="field"><label for="st-t">توضیح برای ساکن (اختیاری)</label><input id="st-t" name="text" maxlength="500"></div>
+        <div class="btn-row">{% for k, l in nexts %}<button class="btn sm {% if k == 'resolved' %}{% else %}secondary{% endif %}" type="submit" name="s" value="{{ k }}">{{ l }}</button>{% endfor %}</div>
+      </form></section>{% endif %}
+    <section class="card"><div class="card-head"><h2>اولویت و مسئول</h2></div>
+      <form method="post">{% csrf_token %}<input type="hidden" name="a" value="meta">
+        <div class="field"><label for="m-p">اولویت</label><select id="m-p" name="priority">{% for k, l in priorities %}<option value="{{ k }}"{% if t.priority == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="m-a">مسئول</label><select id="m-a" name="assignee"><option value="">—</option>{% for m in staff %}<option value="{{ m.user_id }}"{% if t.assignee_id == m.user_id %} selected{% endif %}>{{ m.user|who }} ({{ m.get_role_display }})</option>{% endfor %}</select></div>
+        <button class="btn sm secondary" type="submit">ذخیره</button>
+      </form></section>
+    {% elif t.status == "resolved" %}
+    <section class="card"><div class="card-head"><h2>مشکل برطرف شد؟</h2></div>
+      <form method="post" class="btn-row">{% csrf_token %}<input type="hidden" name="a" value="status">
+        <button class="btn" type="submit" name="s" value="closed">{% icon "check" %}بله، بسته شود</button>
+        <button class="btn secondary" type="submit" name="s" value="in_progress">نه، هنوز مشکل دارد</button>
+      </form></section>
+    {% endif %}
+    <section class="card"><dl class="kv">
+      <dt>ثبت‌کننده</dt><dd>{{ t.created_by|who:"—" }}</dd>
+      <dt>مسئول</dt><dd>{{ t.assignee|who:"تعیین نشده" }}</dd>
+      <dt>آخرین تغییر</dt><dd>{{ t.updated|jdt }}</dd></dl></section>
+  </div>
+</div>
+{% endblock %}

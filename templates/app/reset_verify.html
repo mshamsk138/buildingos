@@ -1,0 +1,15 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}کد بازیابی{% endblock %}
+{% block auth %}
+<h1>رمز جدید</h1>
+<p class="tag">کد پیامک‌شده و رمز جدید را وارد کنید.</p>
+<form method="post" class="card">{% csrf_token %}
+  <div class="field"><label for="code">کد ۶ رقمی</label><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" required class="ltr" maxlength="6"></div>
+  <div class="field"><label for="npw">رمز جدید</label>
+    <div class="pw-wrap"><input id="npw" name="password" type="password" autocomplete="new-password" required class="ltr" minlength="8">
+    <button type="button" class="icon-btn" data-toggle-pw="npw" aria-label="نمایش رمز" aria-pressed="false">{% icon "eye" %}</button></div>
+    <div class="hint">حداقل ۸ کاراکتر، فقط عدد نباشد.</div></div>
+  <button class="btn block" type="submit">ذخیره و ورود</button>
+</form>
+<p class="small" style="text-align:center"><a href="/reset/">ارسال دوباره‌ی کد</a></p>
+{% endblock %}

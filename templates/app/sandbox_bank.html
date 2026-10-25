@@ -1,0 +1,14 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}درگاه آزمایشی{% endblock %}
+{% block auth %}
+<div class="card" style="text-align:center">
+  <div class="alert warn" style="text-align:start">{% icon "alert" %}<span><b>درگاه آزمایشی (Sandbox)</b> — فقط برای تست؛ هیچ پولی جابه‌جا نمی‌شود. در محیط اصلی غیرفعال است.</span></div>
+  <p class="muted">{{ intent.unit.building.name }} · واحد {{ intent.unit.number|fa }}</p>
+  <div style="font-size:var(--fs-2xl);font-weight:900">{{ intent.amount|money }}</div>
+  <p class="xs muted ltr">{{ intent.authority }}</p>
+  <form method="post" class="btn-row mt" style="justify-content:center">{% csrf_token %}
+    <button class="btn" name="r" value="ok" type="submit">تأیید پرداخت (آزمایشی)</button>
+    <button class="btn secondary" name="r" value="cancel" type="submit">انصراف</button>
+  </form>
+</div>
+{% endblock %}

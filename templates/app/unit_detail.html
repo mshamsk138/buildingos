@@ -1,0 +1,141 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}واحد {{ u.number }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/units/">واحدها</a> › واحد {{ u.number|fa }}</div>
+<div class="page-head">
+  <div><h1>واحد {{ u.number|fa }} {% if not u.is_active %}{% badge "void" "غیرفعال" %}{% endif %}</h1>
+    <div class="sub">{% if u.floor == 0 %}همکف{% else %}طبقه {{ u.floor|fa }}{% endif %} · {{ u.area|floatformat:"-2"|fa }} متر · {{ u.get_occupancy_display }}</div></div>
+  <div class="actions">
+    {% if "finance.edit" in perms %}<button type="button" class="btn" data-open="pay-sheet">{% icon "wallet" %}ثبت پرداخت</button>{% endif %}
+    {% if "unit.edit" in perms %}<a class="btn secondary" href="/units/{{ u.pk }}/edit/">{% icon "edit" %}ویرایش</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid split">
+  <div class="stack">
+    <section class="card balance-card {% if st.balance > 0 %}debt{% elif st.balance < 0 %}prepaid{% else %}settled{% endif %}">
+      {% balance_badge st.balance %}
+      <div class="big">{{ st.balance|absval|amount }} <small>تومان</small></div>
+      {% if st.overdue %}<p class="debt small">{{ st.overdue|money }} از سررسید گذشته است</p>{% endif %}
+      {% if st.next_due and not st.next_due.overdue_days %}<p class="muted small">سررسید بعدی: {{ st.next_due.charge.due_date|jlong|default:"—" }} · {{ st.next_due.remaining|money }}</p>{% endif %}
+      <div class="btn-row mt" style="justify-content:center">
+        <a class="btn sm secondary" href="/units/{{ u.pk }}/statement.pdf">{% icon "download" "i-sm" %}صورت‌حساب PDF</a>
+        <a class="btn sm secondary" href="/units/{{ u.pk }}/statement.xlsx">Excel</a>
+      </div>
+    </section>
+
+    <section class="card flush" aria-labelledby="ch-h">
+      <div class="card-head"><h2 id="ch-h">شارژها و وضعیت پرداخت</h2></div>
+      <div class="table-wrap"><table class="dt stack">
+        <thead><tr><th>دوره</th><th>شرح</th><th>سررسید</th><th class="num">مبلغ</th><th class="num">پرداخت‌شده</th><th>وضعیت</th>{% if "finance.void" in perms %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% if st.opening %}<tr><td data-label="دوره">—</td><td data-label="شرح">مانده‌ی اول دوره</td><td data-label="سررسید">—</td><td class="num" data-label="مبلغ">{{ st.opening|amount }}</td><td data-label="پرداخت‌شده"></td><td data-label=""></td>{% if "finance.void" in perms %}<td data-label=""></td>{% endif %}</tr>{% endif %}
+        {% for cs in st.charges reversed %}
+        <tr>
+          <td data-label="دوره">{{ cs.charge.period|period }}</td>
+          <td data-label="شرح">{{ cs.charge.title }}</td>
+          <td data-label="سررسید">{{ cs.charge.due_date|jdate|default:"—" }}</td>
+          <td class="num" data-label="مبلغ">{{ cs.charge.amount|amount }}</td>
+          <td class="num" data-label="پرداخت‌شده">{{ cs.paid|amount }}</td>
+          <td data-label="وضعیت">{% badge cs.status %}{% if cs.overdue_days %} <span class="xs debt">{{ cs.overdue_days|fa }} روز</span>{% endif %}</td>
+          {% if "finance.void" in perms %}<td data-label=""><button type="button" class="btn sm ghost" data-open="void-charge" data-fill='{"vc-id":"{{ cs.charge.pk }}","vc-title":"{{ cs.charge.title|escapejs }} — {{ cs.charge.period|escapejs }}"}'>ابطال</button></td>{% endif %}
+        </tr>
+        {% empty %}<tr><td colspan="7" class="empty">شارژی ثبت نشده.</td></tr>{% endfor %}
+        </tbody></table></div>
+      {% if st.credit_left %}<p class="alert info" style="margin:var(--s-4)">{{ st.credit_left|money }} پیش‌پرداخت برای شارژهای بعدی باقی است.</p>{% endif %}
+    </section>
+
+    <section class="card flush" aria-labelledby="py-h">
+      <div class="card-head"><h2 id="py-h">پرداخت‌ها</h2></div>
+      <div class="table-wrap"><table class="dt stack">
+        <thead><tr><th>رسید</th><th>تاریخ</th><th>نوع</th><th>روش</th><th class="num">مبلغ</th><th>ثبت‌کننده</th></tr></thead><tbody>
+        {% for p in payments %}<tr class="{% if p.is_void %}void{% endif %}">
+          <td data-label="رسید"><a class="rowlink" href="/receipt/{{ p.pk }}/">{{ p.receipt_no }}</a></td><td data-label="تاریخ">{{ p.date|jdate }}</td>
+          <td data-label="نوع">{% if p.is_void %}{% badge "void" %}{% else %}{{ p.get_kind_display }}{% endif %}</td><td data-label="روش">{{ p.get_method_display }}</td>
+          <td class="num" data-label="مبلغ">{{ p.amount|amount }}</td><td data-label="ثبت‌کننده" class="muted">{{ p.created_by|who:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="6" class="empty">پرداختی ثبت نشده.</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>مشخصات</h2></div>
+      <dl class="kv">
+        <dt>مالک</dt><dd>{{ u.owner_name|default:"—" }}{% if u.owner_phone %} · <a href="tel:{{ u.owner_phone }}" class="ltr">{{ u.owner_phone|fa }}</a>{% endif %}</dd>
+        <dt>مستأجر</dt><dd>{{ u.tenant_name|default:"—" }}{% if u.tenant_phone %} · <a href="tel:{{ u.tenant_phone }}">{{ u.tenant_phone|fa }}</a>{% endif %}</dd>
+        <dt>نفرات</dt><dd>{{ u.resident_count|fa }}</dd>
+        <dt>ضریب شارژ</dt><dd>{{ u.coefficient|floatformat:"-2"|fa }}</dd>
+        <dt>شارژ فرمولی</dt><dd>{{ u.default_charge|money }}</dd>
+        {% if u.parking %}<dt>پارکینگ</dt><dd>{{ u.parking }}</dd>{% endif %}
+        {% if u.storage %}<dt>انباری</dt><dd>{{ u.storage }}</dd>{% endif %}
+        {% if u.block %}<dt>بلوک</dt><dd>{{ u.block }}</dd>{% endif %}
+      </dl>
+      {% if "unit.edit" in perms %}<button type="button" class="btn sm secondary mt" data-open="occ-sheet">{% icon "swap" "i-sm" %}ثبت تغییر مالک / مستأجر</button>{% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>سابقه‌ی سکونت</h2></div>
+      <ul class="timeline">
+        {% for o in occupancies %}<li><span class="who">{{ o.get_kind_display }}: {{ o.name }}</span><div class="when">از {{ o.start_date|jlong }}{% if o.end_date %} تا {{ o.end_date|jlong }}{% else %} — اکنون{% endif %}</div></li>
+        {% empty %}<li><span class="muted small">سابقه‌ای ثبت نشده.</span></li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>حساب‌های کاربری واحد</h2><a class="more" href="/members/">مدیریت</a></div>
+      <ul class="list">{% for m in members %}<li><span class="main"><b>{{ m.user|who }}</b><span class="meta">{{ m.get_role_display }}{% if not m.is_active %} · پایان‌یافته{% endif %}</span></span></li>
+        {% empty %}<li class="muted small">هنوز کسی دعوت نشده.</li>{% endfor %}</ul>
+    </section>
+
+    {% if "finance.edit" in perms %}
+    <section class="card">
+      <div class="card-head"><h2>اصلاحیه / تخفیف</h2></div>
+      <form method="post" action="/units/{{ u.pk }}/adjust/">{% csrf_token %}
+        <fieldset class="seg"><legend>نوع اصلاحیه</legend>
+          <label><input type="radio" name="sign" value="debit" checked><span>افزایش بدهی</span></label>
+          <label><input type="radio" name="sign" value="credit"><span>تخفیف / بستانکاری</span></label></fieldset>
+        <div class="field"><label for="adj-a">مبلغ (تومان)</label><input id="adj-a" class="money" name="amount" inputmode="numeric" required></div>
+        <div class="field"><label for="adj-t">شرح</label><input id="adj-t" name="title" maxlength="100" placeholder="مثلاً اصلاح شارژ مهر"></div>
+        <button class="btn sm secondary" type="submit">ثبت اصلاحیه</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block sheets %}
+{% include "app/_pay_sheet.html" %}
+{% if "unit.edit" in perms %}
+<dialog class="sheet" id="occ-sheet" aria-labelledby="occ-h">
+  <div class="sheet-head"><h2 id="occ-h">تغییر مالک یا مستأجر</h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body">
+    <p class="alert info">حساب مالی واحد حفظ می‌شود؛ ساکن قبلی دیگر به حساب این واحد دسترسی نخواهد داشت.</p>
+    <form method="post" action="/units/{{ u.pk }}/occupancy/">{% csrf_token %}
+      <fieldset class="seg"><legend>کدام؟</legend>
+        <label><input type="radio" name="kind" value="tenant" checked><span>مستأجر</span></label>
+        <label><input type="radio" name="kind" value="owner"><span>مالک</span></label></fieldset>
+      <div class="field"><label for="oc-n">نام ساکن جدید (خالی = واحد بدون مستأجر)</label><input id="oc-n" name="name" maxlength="100"></div>
+      <div class="field"><label for="oc-p">موبایل</label><input id="oc-p" name="phone" inputmode="tel" class="ltr"></div>
+      <label class="check"><input type="checkbox" name="end_previous" value="1" checked> پایان سکونت فرد قبلی از امروز</label>
+      <button class="btn block mt" type="submit">ثبت تغییر</button>
+    </form>
+  </div>
+</dialog>
+{% endif %}
+{% if "finance.void" in perms %}
+<dialog class="sheet" id="void-charge" aria-labelledby="vc-h">
+  <div class="sheet-head"><h2 id="vc-h">ابطال شارژ</h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body">
+    <p><b id="vc-title"></b></p>
+    <p class="muted small">شارژ حذف نمی‌شود؛ با دلیل و نام شما «باطل» علامت می‌خورد و در لاگ ممیزی ثبت می‌شود.</p>
+    <form method="post" id="vc-form" action="">{% csrf_token %}<input type="hidden" id="vc-id" name="id">
+      <div class="field"><label for="vc-r">دلیل ابطال</label><input id="vc-r" name="reason" required maxlength="200"></div>
+      <button class="btn danger block" type="submit">ابطال شارژ</button>
+    </form>
+  </div>
+</dialog>
+<script>document.getElementById("vc-form").addEventListener("submit",function(){this.action="/charge/"+document.getElementById("vc-id").value+"/void/"});</script>
+{% endif %}
+{% endblock %}

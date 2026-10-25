@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}ساخت خودکار واحدها{% endblock %}
+{% block content %}
+<div style="max-width:640px">
+<div class="crumbs"><a href="/units/">واحدها</a> › ساخت خودکار</div>
+<div class="page-head"><div><h1>ساخت خودکار واحدها</h1><div class="sub">شماره‌ها خودکار ساخته می‌شوند (مثلاً ۱۰۱، ۱۰۲). واحدهای موجود تغییری نمی‌کنند.</div></div></div>
+<form method="post" class="card">{% csrf_token %}
+  <div class="fgrid">
+    <div class="field"><label for="b-start">از طبقه</label><input id="b-start" name="start" value="1" inputmode="numeric"></div>
+    <div class="field"><label for="b-floors">تعداد طبقه</label><input id="b-floors" name="floors" value="4" inputmode="numeric"></div>
+    <div class="field"><label for="b-per">واحد در هر طبقه</label><input id="b-per" name="per" value="2" inputmode="numeric"></div>
+    <div class="field"><label for="b-area">متراژ هر واحد</label><input id="b-area" name="area" value="100" inputmode="numeric"></div>
+    <div class="field"><label for="b-block">پیشوند بلوک (اختیاری)</label><input id="b-block" name="block" maxlength="5" placeholder="مثلاً A"></div>
+  </div>
+  <button class="btn" type="submit">ساخت واحدها</button>
+</form>
+</div>
+{% endblock %}

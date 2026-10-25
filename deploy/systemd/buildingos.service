@@ -1,0 +1,22 @@
+# نصب بدون Docker (اوبونتو): برنامه در /srv/buildingos، کاربر سیستمی buildingos، تنظیمات در /srv/buildingos/.env
+# sudo cp deploy/systemd/*.service deploy/systemd/*.timer /etc/systemd/system/ && sudo systemctl daemon-reload
+# sudo systemctl enable --now buildingos buildingos-daily.timer
+[Unit]
+Description=BuildingOS (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=buildingos
+Group=buildingos
+WorkingDirectory=/srv/buildingos
+EnvironmentFile=/srv/buildingos/.env
+ExecStartPre=/srv/buildingos/venv/bin/python manage.py migrate --noinput
+ExecStart=/srv/buildingos/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 60
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

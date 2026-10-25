@@ -1,0 +1,64 @@
+# BuildingOS — اجرای production روی یک VPS
+#   1) cp .env.example .env  و مقادیر را پر کنید (DOMAIN، رمزها، کلیدها)
+#   2) docker compose up -d --build
+#   3) docker compose exec web python manage.py createsuperuser
+# Caddy گواهی HTTPS را خودکار از Let's Encrypt می‌گیرد (دامنه باید به IP سرور اشاره کند).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-buildingos}
+      POSTGRES_USER: ${POSTGRES_USER:-buildingos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD را در .env تنظیم کنید}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-buildingos} -d ${POSTGRES_DB:-buildingos}"]
+      interval: 10s
+      retries: 5
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-buildingos}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-buildingos}
+      DJANGO_BEHIND_PROXY: "1"
+      MEDIA_ROOT: /data/media
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN را در .env تنظیم کنید}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web]
+
+  # کارهای زمان‌بندی‌شده: یادآوری بدهی و پاک‌سازی داده (روزی یک‌بار)
+  cron:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-buildingos}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-buildingos}
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do python manage.py send_reminders; python manage.py purge_data; sleep 86400; done"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:
+  caddy_data:
+  caddy_config:

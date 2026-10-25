@@ -1,0 +1,17 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}سابقه‌ی تردد{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>سابقه‌ی تردد</h1><div class="sub">سوابق بعد از دوره‌ی نگهداری تعیین‌شده به‌طور خودکار پاک می‌شوند.</div></div></div>
+<form class="filters" method="get">
+  <div class="search">{% icon "search" %}<label class="sr-only" for="vq">جستجو</label><input id="vq" type="search" name="q" value="{{ q }}" placeholder="نام یا شماره واحد…"></div>
+  <label class="sr-only" for="vk">نوع</label><select id="vk" name="k" onchange="this.form.submit()"><option value="">همه</option>{% for k2, l in kinds %}<option value="{{ k2 }}"{% if k == k2 %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn sm secondary" type="submit">جستجو</button>
+</form>
+<section class="card flush"><div class="table-wrap"><table class="dt stack">
+  <thead><tr><th>نام</th><th>واحد</th><th>نوع</th><th>ورود</th><th>خروج/تحویل</th></tr></thead><tbody>
+  {% for v in page %}<tr><td data-label="نام"><b>{{ v.name }}</b></td><td data-label="واحد">{{ v.unit.number|fa }}</td><td data-label="نوع">{{ v.get_kind_display }}</td>
+    <td data-label="ورود">{{ v.arrived|jdt }}</td><td data-label="خروج">{% if v.left %}{{ v.left|date:"H:i"|fa }}{% else %}{% badge "pending" "داخل/تحویل‌نشده" %}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="empty">موردی پیدا نشد.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include "app/_pager.html" %}
+{% endblock %}

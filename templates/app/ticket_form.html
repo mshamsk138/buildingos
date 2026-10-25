@@ -1,0 +1,24 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}درخواست جدید{% endblock %}
+{% block content %}
+<div style="max-width:640px">
+<div class="crumbs"><a href="/tickets/">درخواست‌ها</a> › جدید</div>
+<div class="page-head"><div><h1>درخواست تعمیر یا شکایت</h1><div class="sub">مدیر ساختمان بلافاصله مطلع می‌شود و وضعیت را همین‌جا می‌بینید.</div></div></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  {% if units|length > 1 %}<div class="field"><label for="tu">واحد</label><select id="tu" name="unit">{% for u in units %}<option value="{{ u.pk }}">واحد {{ u.number }}</option>{% endfor %}</select></div>
+  {% elif units %}<input type="hidden" name="unit" value="{{ units.0.pk }}">{% endif %}
+  <fieldset class="seg"><legend>نوع</legend>
+    {% for k, l in cats %}<label><input type="radio" name="category" value="{{ k }}"{% if forloop.counter == 2 %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}
+  </fieldset>
+  <div class="field"><label for="tt">موضوع <span class="req">*</span></label><input id="tt" name="title" required maxlength="150" placeholder="مثلاً چراغ راه‌پله‌ی طبقه ۳ خاموش است"></div>
+  <div class="field"><label for="tx">توضیح</label><textarea id="tx" name="text" maxlength="3000"></textarea></div>
+  <fieldset class="seg"><legend>فوریت</legend>
+    <label><input type="radio" name="priority" value="normal" checked><span>عادی</span></label>
+    <label><input type="radio" name="priority" value="high"><span>زیاد</span></label>
+    <label><input type="radio" name="priority" value="urgent"><span>فوری (خطر/خسارت)</span></label>
+  </fieldset>
+  <div class="field"><label for="ti">عکس (اختیاری، حداکثر ۳)</label><input id="ti" type="file" name="images" accept="image/*" multiple capture="environment"></div>
+  <button class="btn block" type="submit">ارسال درخواست</button>
+</form>
+</div>
+{% endblock %}

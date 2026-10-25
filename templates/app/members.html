@@ -1,0 +1,81 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}ساکنین و کاربران{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>ساکنین و کاربران</h1><div class="sub">عضویت‌ها، نقش‌ها و دعوت‌نامه‌های این ساختمان</div></div>
+  {% if can_edit %}<div class="actions"><button type="button" class="btn" data-open="inv-sheet" data-hash="invite">{% icon "plus" %}دعوت عضو جدید</button></div>{% endif %}
+</div>
+
+{% if invites %}
+<section class="card mb">
+  <div class="card-head"><h2>دعوت‌نامه‌های در انتظار</h2></div>
+  <ul class="list">
+    {% for i in invites %}
+    <li>
+      <span class="lead-ic">{% icon "link" %}</span>
+      <span class="main"><b>{{ i.name|default:"بدون نام" }} — {{ i.get_role_display }}{% if i.unit %} واحد {{ i.unit.number|fa }}{% endif %}</b>
+        <span class="meta">اعتبار تا {{ i.expires_at|jlong }}{% if i.phone %} · {{ i.phone|fa }}{% endif %}</span></span>
+      <button type="button" class="btn sm soft" data-copy="{{ site }}/invite/{{ i.token }}/" data-share>{% if request.GET.inv == i.pk|stringformat:"s" %}ارسال لینک{% else %}کپی لینک{% endif %}</button>
+      {% if can_edit %}<form method="post" action="/members/invite/{{ i.pk }}/revoke/" data-confirm="دعوت‌نامه لغو شود؟">{% csrf_token %}<button class="icon-btn" aria-label="لغو دعوت">{% icon "x" %}</button></form>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<form class="filters" method="get" role="search">
+  <div class="search">{% icon "search" %}<label class="sr-only" for="mq">جستجو</label><input id="mq" type="search" name="q" value="{{ q }}" placeholder="نام، موبایل یا شماره واحد…"></div>
+  <label class="sr-only" for="mr">نقش</label>
+  <select id="mr" name="r" onchange="this.form.submit()"><option value="">همه‌ی نقش‌ها</option>{% for k, l in roles %}<option value="{{ k }}"{% if role == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+</form>
+
+<section class="card flush">
+  <div class="table-wrap"><table class="dt stack">
+    <thead><tr><th>نام</th><th>موبایل / نام کاربری</th><th>نقش</th><th>واحد</th><th>وضعیت</th>{% if can_edit %}<th>عملیات</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for m in rows %}
+    <tr>
+      <td data-label="نام"><b>{{ m.user.get_full_name|default:"—" }}</b></td>
+      <td data-label="موبایل" class="ltr">{{ m.user.username|fa }}</td>
+      <td data-label="نقش">{{ m.get_role_display }}</td>
+      <td data-label="واحد">{% if m.unit %}<a href="/units/{{ m.unit.pk }}/">{{ m.unit.number|fa }}</a>{% else %}—{% endif %}</td>
+      <td data-label="وضعیت">{% if not m.is_active %}{% badge "void" "پایان‌یافته" %}{% elif m.user.profile.locked %}{% badge "pending" "قفل" %}{% else %}{% badge "approved" "فعال" %}{% endif %}</td>
+      {% if can_edit %}<td data-label="">
+        <div class="btn-row">
+        {% if m.is_active %}
+          <form method="post" action="/members/{{ m.pk }}/" data-confirm="رمز موقت جدید برای {{ m.user.username }} ساخته شود؟">{% csrf_token %}<input type="hidden" name="a" value="reset"><button class="btn sm secondary" type="submit">رمز موقت</button></form>
+          {% if m.user_id != user.pk %}<form method="post" action="/members/{{ m.pk }}/" data-confirm="عضویت پایان یابد؟ سوابق حفظ می‌شود.">{% csrf_token %}<input type="hidden" name="a" value="deactivate"><button class="btn sm ghost" type="submit">پایان عضویت</button></form>{% endif %}
+        {% else %}
+          <form method="post" action="/members/{{ m.pk }}/">{% csrf_token %}<input type="hidden" name="a" value="activate"><button class="btn sm ghost" type="submit">فعال‌سازی</button></form>
+        {% endif %}
+        </div>
+      </td>{% endif %}
+    </tr>
+    {% empty %}<tr><td colspan="6"><div class="empty">{% icon "users" %}<b>عضوی پیدا نشد</b>برای افزودن ساکن، دعوت‌نامه بسازید و لینکش را بفرستید.</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}
+
+{% block sheets %}
+{% if can_edit %}
+<dialog class="sheet" id="inv-sheet" aria-labelledby="inv-h">
+  <div class="sheet-head"><h2 id="inv-h">دعوت عضو جدید</h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body">
+    <p class="muted small">یک لینک یک‌بارمصرف (۷ روز) ساخته می‌شود؛ فرد با باز کردن آن حساب می‌سازد و رمزش را خودش انتخاب می‌کند.</p>
+    <form method="post" action="/members/invite/">{% csrf_token %}
+      <fieldset class="seg"><legend>نقش</legend>
+        {% for k, l in roles_allowed %}<label><input type="radio" name="role" value="{{ k }}"{% if k == "owner" %} checked{% endif %}><span>{{ l }}</span></label>{% endfor %}
+      </fieldset>
+      <div class="field"><label for="iv-unit">واحد (برای مالک و مستأجر)</label>
+        <select id="iv-unit" name="unit"><option value="">—</option>{% for u in units %}<option value="{{ u.pk }}">واحد {{ u.number }}{% if u.owner_name %} — {{ u.owner_name }}{% endif %}</option>{% endfor %}</select></div>
+      <div class="fgrid">
+        <div class="field"><label for="iv-name">نام (اختیاری)</label><input id="iv-name" name="name" maxlength="100"></div>
+        <div class="field"><label for="iv-phone">موبایل (اختیاری)</label><input id="iv-phone" name="phone" inputmode="tel" class="ltr"></div>
+      </div>
+      <button class="btn block" type="submit">ساخت لینک دعوت</button>
+    </form>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}

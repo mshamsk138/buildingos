@@ -1,0 +1,36 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}{% if u.pk %}ویرایش واحد{% else %}واحد جدید{% endif %}{% endblock %}
+{% block content %}
+<div style="max-width:760px">
+<div class="crumbs"><a href="/units/">واحدها</a> › {% if u.pk %}<a href="/units/{{ u.pk }}/">واحد {{ u.number|fa }}</a> › ویرایش{% else %}جدید{% endif %}</div>
+<div class="page-head"><h1>{% if u.pk %}ویرایش واحد {{ u.number|fa }}{% else %}واحد جدید{% endif %}</h1></div>
+<form method="post" class="card">{% csrf_token %}
+  <div class="fgrid">
+    <div class="field"><label for="f-num">شماره واحد <span class="req">*</span></label><input id="f-num" name="number" value="{{ u.number }}" required maxlength="10"></div>
+    <div class="field"><label for="f-floor">طبقه</label><input id="f-floor" name="floor" value="{{ u.floor }}" inputmode="numeric"><div class="hint">همکف = ۰، زیرزمین = منفی</div></div>
+    <div class="field"><label for="f-block">بلوک / ورودی</label><input id="f-block" name="block" value="{{ u.block }}" maxlength="30"></div>
+    <div class="field"><label for="f-area">متراژ (متر مربع) <span class="req">*</span></label><input id="f-area" name="area" value="{{ u.area|floatformat:'-2' }}" inputmode="decimal" required></div>
+    <div class="field"><label for="f-coef">ضریب شارژ</label><input id="f-coef" name="coefficient" value="{{ u.coefficient|floatformat:'-2' }}" inputmode="decimal"><div class="hint">۱ = عادی؛ مثلاً ۱٫۵ برای واحد تجاری</div></div>
+    <div class="field"><label for="f-rc">تعداد نفرات</label><input id="f-rc" name="resident_count" value="{{ u.resident_count }}" inputmode="numeric"></div>
+    <div class="field"><label for="f-kind">نوع</label><select id="f-kind" name="kind">{% for k, l in u.KIND %}<option value="{{ k }}"{% if u.kind == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-occ">وضعیت اشغال</label><select id="f-occ" name="occupancy">{% for k, l in u.OCC %}<option value="{{ k }}"{% if u.occupancy == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="f-park">پارکینگ</label><input id="f-park" name="parking" value="{{ u.parking }}" maxlength="40"></div>
+    <div class="field"><label for="f-stor">انباری</label><input id="f-stor" name="storage" value="{{ u.storage }}" maxlength="40"></div>
+    <div class="field"><label for="f-co">شارژ ثابت دستی (اختیاری)</label><input id="f-co" class="money" name="charge_override" value="{{ u.charge_override|default_if_none:'' }}" inputmode="numeric"><div class="hint">اگر پر شود، به‌جای فرمول ساختمان</div></div>
+  </div>
+  {% if not u.pk %}
+  <fieldset class="seg"><legend>مانده‌ی اول دوره (اگر از قبل حساب داشته)</legend>
+    <label><input type="radio" name="opening_sign" value="debt" checked><span>بدهکار</span></label>
+    <label><input type="radio" name="opening_sign" value="credit"><span>بستانکار</span></label></fieldset>
+  <div class="field"><label for="f-ob">مبلغ مانده (تومان)</label><input id="f-ob" class="money" name="opening_balance" inputmode="numeric" placeholder="۰"></div>
+  {% endif %}
+  <div class="field"><label for="f-note">یادداشت</label><input id="f-note" name="note" value="{{ u.note }}" maxlength="200"></div>
+  <p class="hint muted">نام مالک و مستأجر از صفحه‌ی واحد با «ثبت تغییر مالک / مستأجر» ثبت می‌شود تا سابقه حفظ شود.</p>
+  <div class="btn-row"><button class="btn" type="submit">ذخیره</button><a class="btn ghost" href="{% if u.pk %}/units/{{ u.pk }}/{% else %}/units/{% endif %}">انصراف</a></div>
+</form>
+{% if u.pk %}
+<form method="post" class="mt" data-confirm="{% if u.is_active %}واحد غیرفعال شود؟ در صدور شارژهای بعدی حساب نمی‌شود؛ سوابق می‌ماند.{% else %}واحد دوباره فعال شود؟{% endif %}">{% csrf_token %}
+  <input type="hidden" name="a" value="toggle"><button class="btn sm {% if u.is_active %}danger-soft{% else %}secondary{% endif %}" type="submit">{% if u.is_active %}غیرفعال کردن واحد{% else %}فعال کردن واحد{% endif %}</button></form>
+{% endif %}
+</div>
+{% endblock %}

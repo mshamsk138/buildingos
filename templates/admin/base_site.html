@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"Vazirmatn";src:url("{% static 'buildings/fonts/Vazirmatn.woff2' %}") format("woff2");font-weight:100 900;font-display:swap}
+:root{--primary:#0b2a3c;--secondary:#0b2a3c;--accent:#1fa7a8;--header-bg:#0b2a3c;--header-color:#e6f2f5;--header-branding-color:#fff;--header-link-color:#fff;--breadcrumbs-bg:#1b4a5e;--breadcrumbs-fg:#cfe6ec;--breadcrumbs-link-fg:#fff;--button-bg:#0b7172;--button-hover-bg:#095e5f;--default-button-bg:#0b2a3c;--default-button-hover-bg:#1b4a5e;--object-tools-bg:#1b4a5e;--object-tools-hover-bg:#0b2a3c;--link-fg:#0e6f78;--link-hover-color:#0b2a3c;--module-header-bg:#0b2a3c}
+body,input,select,textarea,button,td,th{font-family:Vazirmatn,Tahoma,sans-serif}
+.module{border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(11,42,60,.12)}
+.module caption,.module h2{background:#0b2a3c;font-weight:600}
+#header{padding:14px 24px}
+#site-name a{font-weight:800}
+</style>{% endblock %}
+{% block userlinks %}<a href="/">بازگشت به برنامه</a> / {{ block.super }}{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}هزینه‌ها{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>هزینه‌ها</h1><div class="sub">جمع هزینه‌های تأییدشده در این فیلتر: <b>{{ total|money }}</b></div></div>
+  {% if can_edit %}<div class="actions"><a class="btn" href="/expenses/new/">{% icon "plus" %}ثبت هزینه</a></div>{% endif %}
+</div>
+<form class="filters" method="get">
+  <label class="sr-only" for="es">وضعیت</label><select id="es" name="s" onchange="this.form.submit()"><option value="">همه‌ی وضعیت‌ها</option><option value="approved"{% if s == "approved" %} selected{% endif %}>تأییدشده</option><option value="pending"{% if s == "pending" %} selected{% endif %}>در انتظار تأیید</option><option value="rejected"{% if s == "rejected" %} selected{% endif %}>ردشده</option><option value="void"{% if s == "void" %} selected{% endif %}>باطل‌شده</option></select>
+  <label class="sr-only" for="ec">دسته</label><select id="ec" name="c" onchange="this.form.submit()"><option value="">همه‌ی دسته‌ها</option>{% for k, l in cats %}<option value="{{ k }}"{% if c == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <label class="sr-only" for="ep">ماه</label><select id="ep" name="p" onchange="this.form.submit()"><option value="">همه‌ی ماه‌ها</option>{% for x in periods %}<option value="{{ x }}"{% if p == x %} selected{% endif %}>{{ x|period }}</option>{% endfor %}</select>
+  <noscript><button class="btn sm">اعمال</button></noscript>
+</form>
+<section class="card flush"><div class="table-wrap"><table class="dt stack">
+  <thead><tr><th>تاریخ</th><th>شرح</th><th>دسته</th><th>فروشنده</th><th class="num">مبلغ (تومان)</th><th>فاکتور</th><th>وضعیت</th></tr></thead><tbody>
+  {% for e in page %}<tr class="{% if e.is_void %}void{% endif %}">
+    <td data-label="تاریخ">{{ e.date|jdate }}</td>
+    <td data-label="شرح"><a class="rowlink" href="/expenses/{{ e.pk }}/">{{ e.description|default:e.get_category_display }}</a></td>
+    <td data-label="دسته">{{ e.get_category_display }}</td><td data-label="فروشنده">{{ e.vendor|default:"—" }}</td>
+    <td class="num" data-label="مبلغ">{{ e.amount|amount }}</td>
+    <td data-label="فاکتور">{% if e.invoice %}<a href="{{ e.invoice.url }}" target="_blank" rel="noopener">مشاهده</a>{% else %}—{% endif %}</td>
+    <td data-label="وضعیت">{% if e.is_void %}{% badge "void" %}{% else %}{% badge e.status %}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7"><div class="empty">{% icon "invoice" %}<b>هزینه‌ای پیدا نشد</b></div></td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include "app/_pager.html" %}
+{% endblock %}

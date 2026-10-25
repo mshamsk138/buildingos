@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}سازمان‌ها — پلتفرم{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>سازمان‌های مدیریت</h1><div class="sub">اعضای سازمان در همه‌ی ساختمان‌های فعال آن سازمان نقش مدیر دارند.</div></div></div>
+{% include "app/platform/_nav.html" %}
+<form method="post" class="card mb">{% csrf_token %}<input type="hidden" name="a" value="create">
+  <div class="fgrid"><div class="field"><label for="on">نام سازمان</label><input id="on" name="name" required maxlength="150"></div>
+  <div class="field"><label for="op">تلفن</label><input id="op" name="phone" class="ltr"></div>
+  <div class="field" style="align-self:end"><button class="btn" type="submit">ثبت سازمان</button></div></div></form>
+{% for o in rows %}
+<section class="card"><div class="card-head"><h2>{{ o.name }}</h2><span class="muted small">{{ o.nb|fa }} ساختمان</span>
+  <form method="post" class="right">{% csrf_token %}<input type="hidden" name="a" value="toggle"><input type="hidden" name="id" value="{{ o.pk }}"><button class="btn sm {% if o.is_active %}danger-soft{% else %}soft{% endif %}">{% if o.is_active %}غیرفعال{% else %}فعال{% endif %}</button></form></div>
+  <ul class="list">{% for m in o.members.all %}<li><span class="main"><b>{{ m.user|who }}</b><span class="meta ltr">{{ m.user.username }}</span></span></li>{% empty %}<li class="muted small">عضوی ندارد.</li>{% endfor %}</ul>
+  <form method="post" class="row mt">{% csrf_token %}<input type="hidden" name="a" value="member"><input type="hidden" name="id" value="{{ o.pk }}">
+    <label class="sr-only" for="om{{ o.pk }}">موبایل کاربر</label><input id="om{{ o.pk }}" name="user" placeholder="موبایل کاربر" class="ltr" style="max-width:240px" required><button class="btn sm secondary">افزودن مدیر سازمان</button></form>
+</section>
+{% empty %}<div class="card empty">سازمانی ثبت نشده.</div>{% endfor %}
+{% endblock %}

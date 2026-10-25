@@ -1,0 +1,16 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}اطلاعات ساختمان{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ b.name }}</h1><div class="sub">{{ b.city }}{% if b.address %} · {{ b.address }}{% endif %}</div></div></div>
+<div class="grid g2">
+  <section class="card"><div class="card-head"><h2>تماس‌های مهم</h2></div>
+    <ul class="list">{% for c in b.contacts.all %}<li><span class="lead-ic">{% icon "phone" %}</span><span class="main"><b>{{ c.title }}</b><span class="meta">{{ c.name }}</span></span><a class="btn sm soft" href="tel:{{ c.phone }}">{{ c.phone|fa }}</a></li>
+      {% empty %}<li class="empty" style="display:block">تماسی ثبت نشده.</li>{% endfor %}</ul></section>
+  <section class="card"><div class="card-head"><h2>امکانات مشاع</h2></div>
+    <ul class="list">{% for f in b.facilities.all %}<li><span class="main"><b>{{ f.name }}</b><span class="meta">{{ f.note }}</span></span></li>
+      {% empty %}<li class="empty" style="display:block">موردی ثبت نشده.</li>{% endfor %}</ul></section>
+  <section class="card"><div class="card-head"><h2>اسناد عمومی</h2></div>
+    <ul class="list">{% for d in docs %}<li><span class="lead-ic">{% icon "file" %}</span><a class="main" href="/documents/{{ d.pk }}/"><b>{{ d.title }}</b><span class="meta">{{ d.created|jlong }}</span></a></li>
+      {% empty %}<li class="empty" style="display:block">سندی منتشر نشده.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+[Unit]
+Description=BuildingOS daily jobs (reminders, retention)
+
+[Service]
+Type=oneshot
+User=buildingos
+WorkingDirectory=/srv/buildingos
+EnvironmentFile=/srv/buildingos/.env
+ExecStart=/srv/buildingos/venv/bin/python manage.py send_reminders
+ExecStart=/srv/buildingos/venv/bin/python manage.py purge_data

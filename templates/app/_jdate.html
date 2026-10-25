@@ -1,0 +1,22 @@
+{% load ui %}{% jyears as years %}{% jmonths as months %}
+<fieldset class="field" style="border:0;padding:0;margin:0 0 var(--s-4)">
+  <legend class="label">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</legend>
+  <div class="jdate">
+    <label class="sr-only" for="{{ prefix }}_d">روز</label>
+    <select id="{{ prefix }}_d" name="{{ prefix }}_d"{% if required %} required{% endif %}>
+      <option value="">روز</option>
+      {% for d in "x"|rjust:31|make_list %}<option value="{{ forloop.counter }}"{% if forloop.counter == jp.d %} selected{% endif %}>{{ forloop.counter|fa }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="{{ prefix }}_m">ماه</label>
+    <select id="{{ prefix }}_m" name="{{ prefix }}_m"{% if required %} required{% endif %}>
+      <option value="">ماه</option>
+      {% for n, mname in months %}<option value="{{ n }}"{% if n == jp.m %} selected{% endif %}>{{ mname }}</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="{{ prefix }}_y">سال</label>
+    <select id="{{ prefix }}_y" name="{{ prefix }}_y"{% if required %} required{% endif %}>
+      <option value="">سال</option>
+      {% for y in years %}<option value="{{ y }}"{% if y == jp.y %} selected{% endif %}>{{ y|fa }}</option>{% endfor %}
+    </select>
+  </div>
+  {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+</fieldset>

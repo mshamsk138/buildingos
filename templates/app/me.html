@@ -1,0 +1,62 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}خانه{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>سلام{% if user.first_name %} {{ user.first_name }}{% endif %}</h1>
+    <div class="sub">واحد {{ u.number|fa }} · {{ cur_b.name }}{% if role == "tenant" %} · مستأجر{% elif role == "owner" %} · مالک{% endif %}</div></div>
+  {% if units|length > 1 %}
+  <form method="get" class="actions"><label for="mu" class="sr-only">انتخاب واحد</label>
+    <select id="mu" name="u" onchange="this.form.submit()" style="width:auto">{% for x in units %}<option value="{{ x.pk }}"{% if x.pk == u.pk %} selected{% endif %}>واحد {{ x.number }}</option>{% endfor %}</select></form>
+  {% endif %}
+</div>
+
+<section class="card balance-card {% if st.balance > 0 %}debt{% elif st.balance < 0 %}prepaid{% else %}settled{% endif %}" aria-labelledby="bal-h">
+  <h2 id="bal-h" class="sr-only">وضعیت حساب</h2>
+  {% if st.balance > 0 %}
+    <span class="badge badge-danger">بدهی شما</span>
+    <div class="big">{{ st.balance|amount }} <small>تومان</small></div>
+    {% if st.overdue %}<p class="debt small">{{ st.overdue|money }} از سررسید گذشته است{% if st.next_due.overdue_days %} ({{ st.next_due.overdue_days|fa }} روز){% endif %}.</p>
+    {% elif st.next_due %}<p class="muted small">سررسید: {{ st.next_due.charge.due_date|jlong|default:"—" }}</p>{% endif %}
+    {% if online %}<button type="button" class="btn block mt" data-open="pay-online">{% icon "wallet" %}پرداخت آنلاین</button>
+    {% else %}<p class="muted small mt">پرداخت آنلاین هنوز فعال نیست؛ برای پرداخت با مدیر ساختمان هماهنگ کنید.</p>{% endif %}
+  {% elif st.balance < 0 %}
+    <span class="badge badge-info">بستانکار هستید</span>
+    <div class="big">{{ st.balance|absval|amount }} <small>تومان</small></div>
+    <p class="muted small">این مبلغ از شارژهای بعدی کم می‌شود.</p>
+  {% else %}
+    <span class="badge badge-ok">{% icon "check" "i-sm" %}حساب شما تسویه است</span>
+    <div class="big okc">بدهی ندارید</div>
+    {% if st.next_due %}<p class="muted small">شارژ بعدی: {{ st.next_due.charge.due_date|jlong }}</p>{% endif %}
+  {% endif %}
+  <a class="btn sm ghost mt" href="/me/charges/">جزئیات حساب و رسیدها</a>
+</section>
+
+{% if recent %}
+<h2 class="section-title">آخرین پرداخت‌ها</h2>
+<section class="card"><ul class="list">
+  {% for p in recent %}<li><a class="li" href="/receipt/{{ p.pk }}/"><span class="lead-ic">{% icon "receipt" %}</span><span class="main"><b>{{ p.get_method_display }}</b><span class="meta">{{ p.date|jlong }} · رسید {{ p.receipt_no }}</span></span><span class="amt okc">{{ p.amount|amount }}</span></a></li>{% endfor %}
+</ul></section>
+{% endif %}
+
+<h2 class="section-title row">تابلو اعلانات <a class="right small" href="/notices/">همه</a></h2>
+{% for n in notices %}
+<article class="notice{% if n.pinned %} pinned{% endif %}">
+  <h3>{{ n.title }}</h3>
+  {% if n.text %}<div class="body">{{ n.text|truncatewords:36|urlize|linebreaksbr }}</div>{% endif %}
+  <div class="foot">{% if n.pinned %}<span class="okc">{% icon "pin" "i-sm" %} سنجاق‌شده</span> ·{% endif %}<time>{{ n.publish_at|jlong }}</time></div>
+</article>
+{% empty %}<div class="card empty">{% icon "megaphone" %}فعلاً اعلانی نیست.</div>{% endfor %}
+
+<h2 class="section-title row">درخواست‌های باز <a class="right small" href="/tickets/">همه</a></h2>
+<section class="card">
+  {% if tickets %}<ul class="list">{% for t in tickets %}<li><a class="li" href="/tickets/{{ t.pk }}/"><span class="main"><b>{{ t.title }}</b><span class="meta">{{ t.created|jlong }}</span></span>{% badge t.status %}</a></li>{% endfor %}</ul>{% endif %}
+  <a class="btn soft block {% if tickets %}mt{% endif %}" href="/tickets/new/">{% icon "wrench" %}ثبت درخواست تعمیر یا شکایت</a>
+</section>
+
+{% if contacts %}
+<h2 class="section-title row">تماس‌های مهم <a class="right small" href="/building/info/">بیشتر</a></h2>
+<section class="card"><ul class="list">{% for c in contacts %}<li><span class="main"><b>{{ c.title }}</b><span class="meta">{{ c.name }}</span></span><a class="btn sm soft" href="tel:{{ c.phone }}">{% icon "phone" "i-sm" %}{{ c.phone|fa }}</a></li>{% endfor %}</ul></section>
+{% endif %}
+{% endblock %}
+
+{% block sheets %}{% if online and st.balance > 0 %}{% include "app/_pay_online.html" %}{% endif %}{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}گزارش مالی{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>گزارش مالی {{ per|period }}</h1><div class="sub">{{ cur_b.name }} — همه‌ی اعداد از دفتر حساب واقعی محاسبه می‌شوند.</div></div>
+  <form method="get" class="actions">
+    <label for="rp" class="sr-only">ماه گزارش</label>
+    <select id="rp" name="p" onchange="this.form.submit()" style="width:auto">{% for x in periods %}<option value="{{ x }}"{% if x == per %} selected{% endif %}>{{ x|period }}</option>{% endfor %}</select>
+    <noscript><button class="btn sm">نمایش</button></noscript>
+  </form>
+</div>
+
+<section class="metrics" aria-label="خلاصه‌ی ماه">
+  <div class="metric"><span class="lbl">دریافتی ماه</span><span class="val okc">{{ t.income|amount }}</span><span class="hint">تومان</span></div>
+  <div class="metric"><span class="lbl">هزینه‌ی ماه</span><span class="val">{{ t.spent|amount }}</span><span class="hint">تومان</span></div>
+  <div class="metric"><span class="lbl">{% if t.cash < 0 %}کسری ماه{% else %}مازاد ماه{% endif %}</span><span class="val {% if t.cash < 0 %}debt{% else %}okc{% endif %}">{{ t.cash|absval|amount }}</span><span class="hint">دریافتی − هزینه</span></div>
+  <div class="metric"><span class="lbl">وصول شارژ این ماه</span><span class="val">{% if rate is not None %}{{ rate|fa }}٪{% else %}—{% endif %}</span><span class="hint">{{ collected|amount }} از {{ charged|amount }}</span></div>
+</section>
+{% if rate is not None %}<div class="progress mt" role="progressbar" aria-valuenow="{{ rate }}" aria-valuemin="0" aria-valuemax="100" aria-label="درصد وصول"><i style="width:{{ rate }}%"></i></div>{% endif %}
+
+<div class="grid split mt">
+  <section class="card" aria-labelledby="tr-h">
+    <div class="card-head"><h2 id="tr-h">روند ۱۲ ماه</h2></div>
+    <div class="bars" role="img" aria-label="نمودار دریافتی و هزینه‌ی ۱۲ ماه؛ جدول در ادامه">
+      {% for r in trend %}<div class="col"><div class="pair"><span class="b in" style="height:{{ r.hi }}%"></span><span class="b out" style="height:{{ r.hs }}%"></span></div><span class="lbl">{{ r.label }}</span></div>{% endfor %}
+    </div>
+    <div class="legend"><span><i style="background:var(--primary)"></i>دریافتی</span><span><i style="background:var(--brand-blue)"></i>هزینه</span></div>
+    <details class="mt small"><summary class="muted">جدول اعداد</summary><table class="dt"><thead><tr><th>ماه</th><th class="num">دریافتی</th><th class="num">هزینه</th><th class="num">مانده</th></tr></thead><tbody>
+      {% for r in trend %}<tr><td>{{ r.p|period }}</td><td class="num">{{ r.income|amount }}</td><td class="num">{{ r.spent|amount }}</td><td class="num">{{ r.cash|amount }}</td></tr>{% endfor %}</tbody></table></details>
+  </section>
+  <section class="card" aria-labelledby="cat-h">
+    <div class="card-head"><h2 id="cat-h">هزینه‌ها به تفکیک دسته</h2></div>
+    {% for r in by %}<div class="hbar"><span>{{ r.n }}</span><span class="track" aria-hidden="true"><i style="width:{{ r.pct }}%"></i></span><span class="num">{{ r.s|amount }}</span></div>
+    {% empty %}<div class="empty">هزینه‌ای در این ماه ثبت نشده.</div>{% endfor %}
+  </section>
+</div>
+
+{% if full %}
+<div class="grid g2 mt">
+  <section class="card" aria-labelledby="ag-h">
+    <div class="card-head"><h2 id="ag-h">سن بدهی‌ها</h2></div>
+    <dl class="kv">
+      <dt>هنوز سررسید نشده</dt><dd class="num">{{ aging.not_due|money }}</dd>
+      <dt>۱ تا ۳۰ روز گذشته</dt><dd class="num">{{ aging|get_item:"0-30"|money }}</dd>
+      <dt>۳۱ تا ۶۰ روز</dt><dd class="num warnc">{{ aging|get_item:"31-60"|money }}</dd>
+      <dt>۶۱ تا ۹۰ روز</dt><dd class="num debt">{{ aging|get_item:"61-90"|money }}</dd>
+      <dt>بیش از ۹۰ روز</dt><dd class="num debt">{{ aging|get_item:"90+"|money }}</dd>
+    </dl>
+    <p class="muted xs mt">کل موجودی صندوق از ابتدا: {{ total.cash|money }}</p>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>خروجی‌ها</h2></div>
+    <ul class="list">
+      {% for k, l in export_kinds %}<li><span class="main"><b>{{ l }}</b><span class="meta">{% if k == "balances" %}وضعیت فعلی{% else %}{{ per|period }}{% endif %}</span></span>
+        <a class="btn sm secondary" href="/reports/export/{{ k }}.xlsx?p={{ per }}">Excel</a>
+        <a class="btn sm secondary" href="/reports/export/{{ k }}.pdf?p={{ per }}">PDF</a>
+        <a class="btn sm ghost" href="/reports/export/{{ k }}.csv?p={{ per }}">CSV</a></li>{% endfor %}
+      <li><span class="main"><b>صورت مالی قابل چاپ</b><span class="meta">{{ per|period }}</span></span><a class="btn sm secondary" href="/reports/print/?p={{ per }}">{% icon "print" "i-sm" %}نسخه‌ی چاپی</a></li>
+    </ul>
+  </section>
+</div>
+{% endif %}
+
+{% if show_details %}
+<section class="card flush mt" aria-labelledby="ex-h">
+  <div class="card-head"><h2 id="ex-h">ریز هزینه‌های {{ per|period }}</h2></div>
+  <div class="table-wrap"><table class="dt stack"><thead><tr><th>تاریخ</th><th>شرح</th><th>دسته</th><th class="num">مبلغ</th><th>فاکتور</th></tr></thead><tbody>
+    {% for e in exps %}<tr><td data-label="تاریخ">{{ e.date|jdate }}</td><td data-label="شرح">{{ e.description|default:e.get_category_display }}</td><td data-label="دسته">{{ e.get_category_display }}</td>
+      <td class="num" data-label="مبلغ">{{ e.amount|amount }}</td><td data-label="فاکتور">{% if e.invoice %}<a href="{{ e.invoice.url }}" target="_blank" rel="noopener">مشاهده</a>{% else %}—{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">موردی نیست.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

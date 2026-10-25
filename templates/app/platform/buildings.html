@@ -1,0 +1,36 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}ساختمان‌ها — پلتفرم{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>ساختمان‌ها و اشتراک</h1></div><div class="actions"><button type="button" class="btn" data-open="nb-sheet">{% icon "plus" %}ثبت ساختمان</button></div></div>
+{% include "app/platform/_nav.html" %}
+<form class="filters" method="get"><div class="search">{% icon "search" %}<label class="sr-only" for="pbq">جستجو</label><input id="pbq" type="search" name="q" value="{{ q }}" placeholder="نام یا شهر…"></div></form>
+<section class="card flush"><div class="table-wrap"><table class="dt stack">
+  <thead><tr><th>ساختمان</th><th>سازمان</th><th class="num">واحد</th><th class="num">عضو</th><th>اشتراک</th><th>وضعیت</th><th></th></tr></thead><tbody>
+  {% for b in rows %}<tr>
+    <td data-label="ساختمان"><b>{{ b.name }}</b><div class="xs muted">{{ b.city }}</div></td>
+    <td data-label="سازمان">{{ b.organization.name|default:"—" }}</td>
+    <td class="num" data-label="واحد">{{ b.nu|fa }}</td><td class="num" data-label="عضو">{{ b.nm|fa }}</td>
+    <td data-label="اشتراک">{{ b.get_plan_display }}{% if b.subscription_until %}<div class="xs muted">تا {{ b.subscription_until|jdate }}</div>{% endif %}</td>
+    <td data-label="وضعیت">{% if b.is_active %}{% badge "approved" "فعال" %}{% else %}{% badge "rejected" "تعلیق" %}{% endif %}</td>
+    <td data-label=""><div class="btn-row">
+      <button type="button" class="btn sm secondary" data-open="plan-sheet" data-fill='{"pl-id":"{{ b.pk }}","pl-name":"{{ b.name|escapejs }}","pl-plan":"{{ b.plan }}","pl-until":"{{ b.subscription_until|jdate }}","pl-org":"{{ b.organization_id|default:"" }}"}'>اشتراک</button>
+      <form method="post" data-confirm="{% if b.is_active %}ساختمان تعلیق شود؟ اعضا دسترسی نخواهند داشت.{% else %}ساختمان فعال شود؟{% endif %}">{% csrf_token %}<input type="hidden" name="a" value="toggle"><input type="hidden" name="id" value="{{ b.pk }}"><button class="btn sm {% if b.is_active %}danger-soft{% else %}soft{% endif %}" type="submit">{% if b.is_active %}تعلیق{% else %}فعال‌سازی{% endif %}</button></form>
+    </div></td></tr>
+  {% empty %}<tr><td colspan="7" class="empty">ساختمانی ثبت نشده.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
+{% block sheets %}
+<dialog class="sheet" id="nb-sheet" aria-labelledby="nb-h"><div class="sheet-head"><h2 id="nb-h">ثبت ساختمان</h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body"><form method="post">{% csrf_token %}<input type="hidden" name="a" value="create">
+    <div class="field"><label for="nb-n">نام</label><input id="nb-n" name="name" required maxlength="100"></div>
+    <div class="field"><label for="nb-c">شهر</label><input id="nb-c" name="city" maxlength="60"></div>
+    <div class="field"><label for="nb-o">سازمان مدیریت (اختیاری)</label><select id="nb-o" name="org"><option value="">—</option>{% for o in orgs %}<option value="{{ o.pk }}">{{ o.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="nb-m">موبایل مدیر (اگر حساب دارد)</label><input id="nb-m" name="manager" inputmode="tel" class="ltr"><div class="hint">در غیر این صورت از بخش اعضا دعوت‌نامه‌ی «مدیر» بسازید.</div></div>
+    <button class="btn block" type="submit">ثبت</button></form></div></dialog>
+<dialog class="sheet" id="plan-sheet" aria-labelledby="pl-h"><div class="sheet-head"><h2 id="pl-h">اشتراک <span id="pl-name"></span></h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body"><form method="post">{% csrf_token %}<input type="hidden" name="a" value="plan"><input type="hidden" name="id" id="pl-id">
+    <div class="field"><label for="pl-plan">طرح</label><select id="pl-plan" name="plan">{% for k, l in plans %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="pl-until">اعتبار تا (شمسی، مثلاً ۱۴۰۶/۰۷/۰۱)</label><input id="pl-until" name="until" class="ltr"></div>
+    <div class="field"><label for="pl-org">سازمان</label><select id="pl-org" name="org"><option value="">—</option>{% for o in orgs %}<option value="{{ o.pk }}">{{ o.name }}</option>{% endfor %}</select></div>
+    <button class="btn block" type="submit">ذخیره</button></form></div></dialog>
+{% endblock %}

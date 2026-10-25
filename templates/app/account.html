@@ -1,0 +1,38 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}حساب کاربری{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>حساب کاربری</h1><div class="sub ltr" style="text-align:right">{{ user.username|fa }}</div></div>
+  <div class="actions"><a class="btn secondary" href="/password/">{% icon "key" %}تغییر رمز</a></div></div>
+<div class="grid g2">
+  <form method="post" class="card">{% csrf_token %}<input type="hidden" name="a" value="profile">
+    <div class="card-head"><h2>مشخصات</h2></div>
+    <div class="fgrid">
+      <div class="field"><label for="fn">نام</label><input id="fn" name="first_name" value="{{ user.first_name }}" autocomplete="given-name"></div>
+      <div class="field"><label for="ln">نام خانوادگی</label><input id="ln" name="last_name" value="{{ user.last_name }}" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label for="em">ایمیل (اختیاری)</label><input id="em" name="email" type="email" value="{{ user.email }}" class="ltr" autocomplete="email"></div>
+    <button class="btn sm" type="submit">ذخیره</button>
+  </form>
+
+  <form method="post" class="card">{% csrf_token %}<input type="hidden" name="a" value="prefs">
+    <div class="card-head"><h2>اطلاع‌رسانی‌ها</h2></div>
+    {% for k, l, on in kinds %}<label class="check"><input type="checkbox" name="n_{{ k }}" value="1"{% if on %} checked{% endif %}> {{ l }}</label>{% endfor %}
+    <button class="btn sm mt" type="submit">ذخیره</button>
+  </form>
+
+  <section class="card">
+    <div class="card-head"><h2>عضویت‌های من</h2></div>
+    <ul class="list">{% for m in memberships %}<li><span class="main"><b>{{ m.building.name }}</b><span class="meta">{{ m.get_role_display }}{% if m.unit %} · واحد {{ m.unit.number|fa }}{% endif %} · از {{ m.start_date|jlong }}</span></span></li>
+      {% empty %}<li class="muted small">{% if user.is_superuser %}مدیر پلتفرم{% else %}عضویتی ندارید.{% endif %}</li>{% endfor %}</ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>دستگاه‌های واردشده</h2></div>
+    <ul class="list">{% for s in sessions %}<li><span class="lead-ic">{% icon "phone" %}</span><span class="main"><b>{{ s.user_agent|truncatechars:48|default:"دستگاه نامشخص" }}</b>
+      <span class="meta">آخرین فعالیت {{ s.last_seen|jdt }}{% if s.session_key == current_key %} · همین دستگاه{% endif %}</span></span>
+      {% if s.session_key != current_key %}<form method="post">{% csrf_token %}<input type="hidden" name="a" value="revoke"><input type="hidden" name="key" value="{{ s.session_key }}"><button class="btn sm ghost" type="submit">خروج</button></form>{% endif %}</li>
+      {% empty %}<li class="muted small">—</li>{% endfor %}</ul>
+    <form method="post" class="mt" data-confirm="از همه‌ی دستگاه‌های دیگر خارج شوید؟">{% csrf_token %}<input type="hidden" name="a" value="revoke_all"><button class="btn sm danger-soft" type="submit">خروج از همه‌ی دستگاه‌های دیگر</button></form>
+  </section>
+</div>
+{% endblock %}

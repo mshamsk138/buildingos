@@ -1,0 +1,10 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}بدون دسترسی{% endblock %}
+{% block auth %}
+<div class="card empty">
+  {% icon "shield" %}
+  {% if suspended %}<b>دسترسی ساختمان موقتاً غیرفعال است</b>اشتراک این ساختمان تعلیق شده. با مدیر ساختمان یا پشتیبانی تماس بگیرید.
+  {% else %}<b>هنوز به ساختمانی متصل نیستید</b>برای عضویت، لینک دعوت‌نامه را از مدیر ساختمان بگیرید و باز کنید.{% endif %}
+  {% if user.is_authenticated %}<form method="post" action="/logout/" class="mt">{% csrf_token %}<button class="btn secondary" type="submit">خروج</button></form>{% endif %}
+</div>
+{% endblock %}

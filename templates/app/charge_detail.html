@@ -1,0 +1,61 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}{{ batch.title }} {{ batch.period }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/charges/">صدور شارژ</a> › {{ batch.title }}</div>
+<div class="page-head">
+  <div><h1>{{ batch.title }} — {{ batch.period|period }} {% badge batch.status %}</h1>
+    <div class="sub">{{ batch.get_method_display }} · سررسید {{ batch.due_date|jlong|default:"—" }}</div></div>
+</div>
+
+{% if batch.status == "draft" %}
+  <div class="alert info">{% icon "info" %}<span>مرحله‌ی ۲ از ۲ — <b>پیش‌نمایش</b>. هنوز چیزی برای ساکنین ثبت نشده است.</span></div>
+  {% if dup %}<div class="alert warn" role="alert">{% icon "alert" %}<span>برای این دوره قبلاً «{{ dup.title }}» صادر شده است ({{ dup.issued_at|jlong }}). برای صدور دوباره باید دلیل بنویسید؛ دلیل در لاگ ممیزی ثبت می‌شود.</span></div>{% endif %}
+  <div class="grid split">
+    <section class="card flush">
+      <div class="card-head"><h2>مبلغ هر واحد</h2><span class="right badge badge-ok">جمع: {{ total|money }}</span></div>
+      <form method="post">{% csrf_token %}<input type="hidden" name="a" value="custom">
+      <div class="table-wrap"><table class="dt stack">
+        <thead><tr><th>واحد</th><th>مالک</th><th>متراژ</th><th class="num">مبلغ (تومان)</th></tr></thead><tbody>
+        {% for u, amt in rows %}<tr><td data-label="واحد"><b>{{ u.number|fa }}</b></td><td data-label="مالک">{{ u.owner_name|default:"—" }}</td>
+          <td data-label="متراژ">{{ u.area|floatformat:"-2"|fa }}</td>
+          <td class="num" data-label="مبلغ">{% if can_issue %}<label class="sr-only" for="u_{{ u.pk }}">مبلغ واحد {{ u.number }}</label><input id="u_{{ u.pk }}" name="u_{{ u.pk }}" class="money" value="{{ amt }}" inputmode="numeric" style="max-width:170px;min-height:40px">{% else %}{{ amt|amount }}{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="4" class="empty">واحد مشمولی پیدا نشد.</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% if can_issue and rows %}<div style="padding:var(--s-4)"><button class="btn sm secondary" type="submit">ذخیره‌ی تغییر مبالغ</button> <span class="xs muted">با تغییر دستی، روش به «دلخواه» تغییر می‌کند.</span></div>{% endif %}
+      </form>
+    </section>
+    {% if can_issue %}
+    <div class="stack">
+      <form method="post" class="card">{% csrf_token %}<input type="hidden" name="a" value="issue">
+        <div class="card-head"><h2>صدور نهایی</h2></div>
+        <p class="small">برای <b>{{ rows|length|fa }}</b> واحد، جمعاً <b>{{ total|money }}</b>. ساکنین اعلان دریافت می‌کنند.</p>
+        {% if dup %}<div class="field"><label for="ov">دلیل صدور دوباره <span class="req">*</span></label><input id="ov" name="override_reason" required maxlength="200"></div>{% endif %}
+        <button class="btn block" type="submit">{% icon "check" %}تأیید و صدور</button>
+      </form>
+      <details class="card"><summary><b>ویرایش تنظیمات</b></summary>
+        <form method="post" class="mt">{% csrf_token %}<input type="hidden" name="a" value="edit">{% include "app/_charge_fields.html" %}
+          <button class="btn sm secondary" type="submit">به‌روزرسانی پیش‌نمایش</button></form>
+      </details>
+      <form method="post" data-confirm="پیش‌نویس حذف شود؟">{% csrf_token %}<input type="hidden" name="a" value="delete"><button class="btn sm danger-soft" type="submit">حذف پیش‌نویس</button></form>
+    </div>
+    {% endif %}
+  </div>
+{% else %}
+  {% if batch.status == "void" %}<div class="alert danger">{% icon "x" %}<span>باطل‌شده در {{ batch.voided_at|jlong }} — دلیل: {{ batch.void_reason }}</span></div>{% endif %}
+  {% if batch.override_reason %}<div class="alert warn">{% icon "alert" %}<span>صدور تکراری با دلیل: {{ batch.override_reason }}</span></div>{% endif %}
+  <section class="card flush">
+    <div class="card-head"><h2>شارژهای صادرشده</h2><span class="right badge badge-ok">جمع: {{ batch.total|default:0|money }}</span></div>
+    <div class="table-wrap"><table class="dt stack"><thead><tr><th>واحد</th><th>مالک</th><th class="num">مبلغ</th><th>وضعیت</th></tr></thead><tbody>
+      {% for c in charges %}<tr class="{% if c.is_void %}void{% endif %}"><td data-label="واحد"><a class="rowlink" href="/units/{{ c.unit.pk }}/">{{ c.unit.number|fa }}</a></td><td data-label="مالک">{{ c.unit.owner_name|default:"—" }}</td>
+        <td class="num" data-label="مبلغ">{{ c.amount|amount }}</td><td data-label="وضعیت">{% if c.is_void %}{% badge "void" %}{% else %}{% badge "issued" "معتبر" %}{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  {% if can_issue and batch.status == "issued" %}
+  <form method="post" class="card mt" data-confirm="کل این صدور باطل شود؟ شارژها حذف نمی‌شوند و در سوابق می‌مانند.">{% csrf_token %}<input type="hidden" name="a" value="void">
+    <div class="card-head"><h2>ابطال کل صدور</h2></div>
+    <div class="field"><label for="vr">دلیل ابطال <span class="req">*</span></label><input id="vr" name="reason" required maxlength="200"></div>
+    <button class="btn sm danger" type="submit">ابطال صدور</button>
+  </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

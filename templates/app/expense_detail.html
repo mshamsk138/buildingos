@@ -1,0 +1,31 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}هزینه{% endblock %}
+{% block content %}
+<div style="max-width:720px">
+<div class="crumbs"><a href="/expenses/">هزینه‌ها</a> › جزئیات</div>
+<div class="page-head"><div><h1>{{ e.description|default:e.get_category_display }}</h1><div class="sub">{{ e.get_category_display }} · {{ e.date|jlong }}</div></div>
+  <div class="actions">{% if e.is_void %}{% badge "void" %}{% else %}{% badge e.status %}{% endif %}</div></div>
+<section class="card">
+  <dl class="kv">
+    <dt>مبلغ</dt><dd class="num" style="font-size:var(--fs-lg)">{{ e.amount|money }}</dd>
+    <dt>فروشنده</dt><dd>{{ e.vendor|default:"—" }}</dd>
+    <dt>ثبت‌کننده</dt><dd>{{ e.created_by|who:"—" }} · {{ e.created|jdt }}</dd>
+    {% if e.approved_by %}<dt>تأیید/رد</dt><dd>{{ e.approved_by|who }}</dd>{% endif %}
+    {% if e.is_void %}<dt>ابطال</dt><dd class="debt">{{ e.void_reason }} · {{ e.voided_at|jdt }}</dd>{% endif %}
+  </dl>
+  {% if e.invoice %}<a class="btn secondary mt" href="{{ e.invoice.url }}" target="_blank" rel="noopener">{% icon "file" %}مشاهده‌ی فاکتور</a>{% endif %}
+</section>
+{% if e.status == "pending" and not e.is_void and "expense.approve" in perms %}
+<div class="btn-row mt">
+  <form method="post">{% csrf_token %}<input type="hidden" name="a" value="approve"><button class="btn" type="submit">{% icon "check" %}تأیید هزینه</button></form>
+  <form method="post">{% csrf_token %}<input type="hidden" name="a" value="reject"><button class="btn danger-soft" type="submit">رد</button></form>
+</div>
+{% endif %}
+{% if not e.is_void and "finance.void" in perms %}
+<form method="post" class="card mt" data-confirm="این هزینه باطل شود؟">{% csrf_token %}<input type="hidden" name="a" value="void">
+  <div class="card-head"><h2>ابطال هزینه</h2></div>
+  <div class="field"><label for="vr">دلیل</label><input id="vr" name="reason" required maxlength="200"></div>
+  <button class="btn sm danger" type="submit">ابطال</button></form>
+{% endif %}
+</div>
+{% endblock %}

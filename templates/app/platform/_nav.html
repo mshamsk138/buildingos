@@ -1,0 +1,8 @@
+<nav class="tabs" aria-label="بخش‌های پلتفرم">
+  <a href="/platform/"{% if request.path == "/platform/" %} aria-current="page"{% endif %}>نمای کلی</a>
+  <a href="/platform/buildings/"{% if "buildings" in request.path %} aria-current="page"{% endif %}>ساختمان‌ها و اشتراک</a>
+  <a href="/platform/orgs/"{% if "orgs" in request.path %} aria-current="page"{% endif %}>سازمان‌ها</a>
+  <a href="/platform/users/"{% if "users" in request.path %} aria-current="page"{% endif %}>کاربران</a>
+  <a href="/platform/audit/"{% if "audit" in request.path %} aria-current="page"{% endif %}>ممیزی</a>
+  <a href="/platform/health/"{% if "health" in request.path %} aria-current="page"{% endif %}>سلامت سیستم</a>
+</nav>

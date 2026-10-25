@@ -1,0 +1,21 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}لاگ ممیزی{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>لاگ ممیزی</h1><div class="sub">همه‌ی عملیات حساس مالی و دسترسی این ساختمان؛ قابل ویرایش یا حذف نیست.</div></div></div>
+<nav class="chips mb" aria-label="فیلتر">
+  <a class="chip" href="?"{% if not a %} aria-current="true"{% endif %}>همه</a>
+  <a class="chip" href="?a=charge"{% if a == "charge" %} aria-current="true"{% endif %}>شارژ</a>
+  <a class="chip" href="?a=payment"{% if a == "payment" %} aria-current="true"{% endif %}>پرداخت</a>
+  <a class="chip" href="?a=expense"{% if a == "expense" %} aria-current="true"{% endif %}>هزینه</a>
+  <a class="chip" href="?a=member"{% if a == "member" %} aria-current="true"{% endif %}>اعضا</a>
+  <a class="chip" href="?a=unit"{% if a == "unit" %} aria-current="true"{% endif %}>واحد</a>
+  <a class="chip" href="?a=report"{% if a == "report" %} aria-current="true"{% endif %}>خروجی</a>
+</nav>
+<section class="card flush"><div class="table-wrap"><table class="dt stack">
+  <thead><tr><th>زمان</th><th>کاربر</th><th>عمل</th><th>شرح</th></tr></thead><tbody>
+  {% for e in page %}<tr><td data-label="زمان" class="muted">{{ e.created|jdt }}</td><td data-label="کاربر">{{ e.actor|who:"سیستم" }}</td>
+    <td data-label="عمل"><code class="xs">{{ e.action }}</code></td><td data-label="شرح">{{ e.summary|fa }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">رویدادی ثبت نشده.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% include "app/_pager.html" %}
+{% endblock %}

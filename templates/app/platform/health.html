@@ -1,0 +1,11 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}سلامت سیستم{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>سلامت سیستم</h1><div class="sub">بررسی زنده‌ی پیکربندی همین سرور</div></div></div>
+{% include "app/platform/_nav.html" %}
+<section class="card"><ul class="list">
+  {% for name, ok, detail in checks %}<li><span class="lead-ic" style="{% if ok %}background:var(--ok-bg);color:var(--ok){% else %}background:var(--warn-bg);color:var(--warn){% endif %}">{% if ok %}{% icon "check" %}{% else %}{% icon "alert" %}{% endif %}</span>
+    <span class="main"><b>{{ name }}</b><span class="meta ltr" style="text-align:right">{{ detail|fa }}</span></span>{% if ok %}{% badge "approved" "سالم" %}{% else %}{% badge "pending" "نیاز به بررسی" %}{% endif %}</li>{% endfor %}
+</ul></section>
+<p class="muted small mt">نقطه‌ی پایش بیرونی: <code class="ltr">/healthz</code></p>
+{% endblock %}

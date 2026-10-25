@@ -1,0 +1,22 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}{% if n.pk %}ویرایش اعلان{% else %}اعلان جدید{% endif %}{% endblock %}
+{% block content %}
+<div style="max-width:720px">
+<div class="crumbs"><a href="/notices/">تابلو اعلانات</a> › {% if n.pk %}ویرایش{% else %}جدید{% endif %}</div>
+<div class="page-head"><h1>{% if n.pk %}ویرایش اعلان{% else %}اعلان جدید{% endif %}</h1></div>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}
+  <div class="field"><label for="nt">عنوان <span class="req">*</span></label><input id="nt" name="title" value="{{ n.title }}" required maxlength="150" placeholder="مثلاً قطعی آب پنجشنبه"></div>
+  <div class="field"><label for="nx">متن</label><textarea id="nx" name="text" maxlength="6000" placeholder="زمان، جزئیات و هر چیزی که ساکنین باید بدانند">{{ n.text }}</textarea></div>
+  <div class="field"><label for="na">مخاطب</label><select id="na" name="audience">{% for k, l in audiences %}<option value="{{ k }}"{% if n.audience == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  {% include "app/_jdate.html" with prefix="exp" label="انقضا (اختیاری)" jp=exp hint="بعد از این تاریخ به بایگانی می‌رود" %}
+  <div class="field"><label for="nf">پیوست (اختیاری؛ عکس یا PDF)</label><input id="nf" type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.webp">{% if n.attachment %}<div class="hint">پیوست فعلی حفظ می‌شود مگر فایل جدیدی انتخاب کنید.</div>{% endif %}</div>
+  <label class="check"><input type="checkbox" name="pinned" value="1"{% if n.pinned %} checked{% endif %}> سنجاق بالای تابلو (برای اعلان‌های مهم)</label>
+  <div class="btn-row mt">
+    <button class="btn" type="submit" name="status" value="published">{% icon "megaphone" %}انتشار</button>
+    <button class="btn secondary" type="submit" name="status" value="draft">ذخیره‌ی پیش‌نویس</button>
+    <a class="btn ghost" href="/notices/">انصراف</a>
+  </div>
+  <p class="xs muted mt">با انتشار، اعلان درون‌برنامه برای مخاطبان ارسال می‌شود.</p>
+</form>
+</div>
+{% endblock %}

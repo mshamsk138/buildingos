@@ -1,0 +1,26 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}دعوت‌نامه{% endblock %}
+{% block auth %}
+{% if invalid %}
+<h1>این دعوت‌نامه معتبر نیست</h1>
+<div class="card empty">{% icon "link" %}<b>لینک منقضی، استفاده‌شده یا لغو شده است.</b>از مدیر ساختمان یک دعوت‌نامه‌ی تازه بخواهید.<br><a class="btn secondary" href="/login/">ورود</a></div>
+{% else %}
+<h1>به «{{ inv.building.name }}» خوش آمدید</h1>
+<p class="tag">شما به‌عنوان <b>{{ inv.get_role_display }}</b>{% if inv.unit %} واحد {{ inv.unit.number|fa }}{% endif %} دعوت شده‌اید.</p>
+<form method="post" class="card">{% csrf_token %}
+  {% if user.is_authenticated %}
+    <p>با حساب <b class="ltr">{{ user.username }}</b> وارد شده‌اید. این عضویت به همین حساب اضافه می‌شود.</p>
+    <button class="btn block" type="submit">پذیرش دعوت</button>
+  {% else %}
+    <div class="field"><label for="nm">نام و نام خانوادگی</label><input id="nm" name="name" value="{{ inv.name }}" autocomplete="name" required></div>
+    <div class="field"><label for="ph">شماره موبایل (نام کاربری شما)</label><input id="ph" name="phone" value="{{ inv.phone }}" inputmode="tel" autocomplete="tel" required class="ltr"></div>
+    <div class="field"><label for="pw">رمز عبور</label>
+      <div class="pw-wrap"><input id="pw" name="password" type="password" autocomplete="new-password" required minlength="8" class="ltr">
+      <button type="button" class="icon-btn" data-toggle-pw="pw" aria-label="نمایش رمز" aria-pressed="false">{% icon "eye" %}</button></div>
+      <div class="hint">حداقل ۸ کاراکتر، فقط عدد نباشد.</div></div>
+    <button class="btn block" type="submit">ساخت حساب و ورود</button>
+    <p class="xs muted mt">قبلاً حساب دارید؟ <a href="/login/?next={{ request.path }}">اول وارد شوید</a>.</p>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

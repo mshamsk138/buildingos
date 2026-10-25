@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}پنل پلتفرم{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>پنل پلتفرم</h1><div class="sub">آمار کلی؛ داده‌ی مالی ساختمان‌ها اینجا نمایش داده نمی‌شود.</div></div></div>
+{% include "app/platform/_nav.html" %}
+<section class="metrics">
+  <div class="metric"><span class="lbl">ساختمان‌ها</span><span class="val">{{ stats.buildings|fa }}</span><span class="hint">{{ stats.active|fa }} فعال</span></div>
+  <div class="metric"><span class="lbl">واحدها</span><span class="val">{{ stats.units|fa }}</span></div>
+  <div class="metric"><span class="lbl">کاربران فعال</span><span class="val">{{ stats.users|fa }}</span></div>
+  <div class="metric"><span class="lbl">ورود در ۷ روز</span><span class="val">{{ stats.logins_week|fa }}</span><span class="hint">{{ stats.orgs|fa }} سازمان</span></div>
+</section>
+<div class="grid g2 mt">
+  <section class="card"><div class="card-head"><h2>اشتراک‌های رو به پایان (۱۴ روز)</h2></div>
+    <ul class="list">{% for b in expiring %}<li><span class="main"><b>{{ b.name }}</b><span class="meta">{{ b.get_plan_display }} · تا {{ b.subscription_until|jlong }}</span></span></li>{% empty %}<li class="muted small">موردی نیست.</li>{% endfor %}</ul></section>
+  <section class="card"><div class="card-head"><h2>رویدادهای امنیتی اخیر</h2><a class="more" href="/platform/audit/">همه</a></div>
+    <ul class="list">{% for e in security %}<li><span class="main"><b>{{ e.summary|fa }}</b><span class="meta">{{ e.building.name|default:"—" }} · {{ e.created|jdt }}</span></span></li>{% empty %}<li class="muted small">رویدادی نیست.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

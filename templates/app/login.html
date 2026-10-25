@@ -1,0 +1,19 @@
+{% extends "app/auth_base.html" %}{% load ui %}
+{% block title %}ورود{% endblock %}
+{% block auth %}
+<h1>{{ BRAND_NAME_FA }}</h1>
+<p class="tag">شارژ، پرداخت، اعلانات و امور ساختمان — ساده و شفاف</p>
+<form method="post" action="/login/" class="card">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field"><label for="un">شماره موبایل یا نام کاربری</label>
+    <input id="un" name="username" autocomplete="username" required autofocus autocapitalize="none" spellcheck="false" class="ltr" inputmode="text"></div>
+  <div class="field"><label for="pw">رمز عبور</label>
+    <div class="pw-wrap"><input id="pw" name="password" type="password" autocomplete="current-password" required class="ltr">
+      <button type="button" class="icon-btn" data-toggle-pw="pw" aria-label="نمایش رمز" aria-pressed="false">{% icon "eye" %}</button></div></div>
+  <button class="btn block" type="submit">ورود</button>
+  <div class="row mt" style="justify-content:space-between">
+    <a href="/reset/" class="small">رمز را فراموش کرده‌ام</a>
+    <span class="xs muted">دعوت‌نامه دارید؟ لینکش را باز کنید.</span>
+  </div>
+</form>
+{% endblock %}

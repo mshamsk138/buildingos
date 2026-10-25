@@ -1,0 +1,25 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}حساب من{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>حساب واحد {{ u.number|fa }}</h1><div class="sub">{% balance_badge st.balance %}</div></div>
+  <div class="actions"><a class="btn sm secondary" href="/units/{{ u.pk }}/statement.pdf">{% icon "download" "i-sm" %}صورت‌حساب PDF</a>
+    <a class="btn sm ghost" href="/units/{{ u.pk }}/statement.xlsx">Excel</a>
+    {% if online and st.balance > 0 %}<button type="button" class="btn sm" data-open="pay-online">پرداخت</button>{% endif %}</div>
+</div>
+<section class="card flush">
+  <div class="card-head"><h2>شارژها</h2></div>
+  <div class="table-wrap"><table class="dt stack"><thead><tr><th>دوره</th><th>شرح</th><th>سررسید</th><th class="num">مبلغ</th><th class="num">مانده</th><th>وضعیت</th></tr></thead><tbody>
+  {% for cs in st.charges reversed %}<tr><td data-label="دوره">{{ cs.charge.period|period }}</td><td data-label="شرح">{{ cs.charge.title }}</td>
+    <td data-label="سررسید">{{ cs.charge.due_date|jdate|default:"—" }}</td><td class="num" data-label="مبلغ">{{ cs.charge.amount|amount }}</td>
+    <td class="num" data-label="مانده">{{ cs.remaining|amount }}</td><td data-label="وضعیت">{% badge cs.status %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="empty">شارژی ثبت نشده.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="card flush mt">
+  <div class="card-head"><h2>پرداخت‌ها و رسیدها</h2></div>
+  <ul class="list" style="padding:0 var(--s-5)">{% for p in payments %}<li><a class="li" href="/receipt/{{ p.pk }}/"><span class="main"><b>{% if p.kind == "refund" %}بازپرداخت{% else %}{{ p.get_method_display }}{% endif %}</b><span class="meta">{{ p.date|jlong }} · رسید {{ p.receipt_no }}</span></span>{% if p.is_void %}{% badge "void" %}{% endif %}<span class="amt {% if not p.is_void %}okc{% endif %}">{{ p.amount|amount }}</span></a></li>
+    {% empty %}<li class="empty" style="display:block">پرداختی ثبت نشده.</li>{% endfor %}</ul>
+</section>
+{% endblock %}
+{% block sheets %}{% if online and st.balance > 0 %}{% include "app/_pay_online.html" %}{% endif %}{% endblock %}

@@ -1,0 +1,39 @@
+{% load ui %}{% if "finance.edit" in perms %}
+<dialog class="sheet" id="pay-sheet" aria-labelledby="ps-h">
+  <div class="sheet-head"><h2 id="ps-h">ثبت دریافت / بازپرداخت</h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body">
+    <form method="post" action="/payments/new/">{% csrf_token %}
+      <input type="hidden" name="idem" value="{{ idem|default:'' }}" class="idem">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if pay_unit %}
+        <input type="hidden" name="unit" value="{{ pay_unit.pk }}">
+        <p class="muted">واحد {{ pay_unit.number|fa }} · {{ pay_unit.owner_name }}</p>
+      {% else %}
+      <div class="field"><label for="ps-unit">واحد</label>
+        <select id="ps-unit" name="unit" required>
+          <option value="">انتخاب واحد…</option>
+          {% for u in pay_units %}<option value="{{ u.pk }}">واحد {{ u.number }} — {{ u.owner_name|default:"" }}{% if u.bal > 0 %} (بدهی {{ u.bal|amount }}){% endif %}</option>{% endfor %}
+        </select></div>
+      {% endif %}
+      <fieldset class="seg"><legend>نوع</legend>
+        <label><input type="radio" name="kind" value="payment" checked><span>دریافت از ساکن</span></label>
+        <label><input type="radio" name="kind" value="refund"><span>بازپرداخت به ساکن</span></label>
+      </fieldset>
+      <div class="field"><label for="ps-amount">مبلغ (تومان)</label>
+        <input id="ps-amount" class="money" name="amount" inputmode="numeric" required autocomplete="off" value="{{ pay_default|default:'' }}">
+        <div class="amount-words" data-words-for="ps-amount" aria-live="polite"></div></div>
+      <fieldset class="seg"><legend>روش</legend>
+        <label><input type="radio" name="method" value="cash" checked><span>نقدی</span></label>
+        <label><input type="radio" name="method" value="card"><span>کارت‌به‌کارت</span></label>
+        <label><input type="radio" name="method" value="transfer"><span>انتقال بانکی</span></label>
+      </fieldset>
+      <div class="fgrid">
+        <div class="field"><label for="ps-ref">شماره پیگیری (اختیاری)</label><input id="ps-ref" name="reference" class="ltr" inputmode="numeric" maxlength="64"></div>
+        <div class="field"><label for="ps-note">توضیح (اختیاری)</label><input id="ps-note" name="note" maxlength="200"></div>
+      </div>
+      {% include "app/_jdate.html" with prefix="date" label="تاریخ پرداخت" jp=today_parts hint="خالی = امروز" %}
+      <button class="btn block" type="submit">{% icon "check" %}ثبت</button>
+    </form>
+  </div>
+</dialog>
+{% endif %}

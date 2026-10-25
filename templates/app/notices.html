@@ -1,0 +1,37 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}تابلو اعلانات{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>تابلو اعلانات</h1><div class="sub">{{ cur_b.name }}</div></div>
+  {% if manage %}<div class="actions desk-only"><a class="btn" href="/notices/new/">{% icon "plus" %}اعلان جدید</a></div>{% endif %}
+</div>
+<nav class="tabs" aria-label="بخش‌های تابلو">
+  <a href="/notices/"{% if not tab %} aria-current="page"{% endif %}>فعال</a>
+  <a href="/notices/?t=archive"{% if tab == "archive" %} aria-current="page"{% endif %}>بایگانی</a>
+  {% if manage %}<a href="/notices/?t=drafts"{% if tab == "drafts" %} aria-current="page"{% endif %}>پیش‌نویس‌ها{% if drafts %} ({{ drafts|fa }}){% endif %}</a>{% endif %}
+</nav>
+{% for n in items %}
+<article class="notice{% if n.pinned %} pinned{% endif %}" aria-labelledby="n{{ n.pk }}">
+  <div class="row"><h3 id="n{{ n.pk }}" class="grow">{{ n.title }}</h3>{% if n.is_new and tab == "" %}<span class="badge badge-danger">جدید</span>{% endif %}{% if n.status == "draft" %}{% badge "draft" %}{% endif %}</div>
+  {% if n.text %}<div class="body">{{ n.text|urlize|linebreaksbr }}</div>{% endif %}
+  {% if n.attachment %}<a class="btn sm secondary mt" href="/notices/{{ n.pk }}/file/">{% icon "file" "i-sm" %}پیوست</a>{% endif %}
+  <div class="foot">
+    {% if n.pinned %}<span class="okc">{% icon "pin" "i-sm" %} سنجاق‌شده</span> ·{% endif %}
+    <time>{{ n.publish_at|jlong }}</time>
+    {% if n.audience != "all" %} · {{ n.get_audience_display }}{% endif %}
+    {% if n.expires_at %} · تا {{ n.expires_at|jlong }}{% endif %}
+    {% if manage %}<span class="muted"> · {{ n.nreads|fa }} نفر خوانده‌اند</span>
+    <span class="right row">
+      <form method="post" action="/notices/{{ n.pk }}/edit/">{% csrf_token %}<input type="hidden" name="a" value="pin"><button class="icon-btn" type="submit" aria-pressed="{% if n.pinned %}true{% else %}false{% endif %}" aria-label="{% if n.pinned %}برداشتن سنجاق{% else %}سنجاق بالای تابلو{% endif %}">{% icon "pin" %}</button></form>
+      <a class="icon-btn" href="/notices/{{ n.pk }}/edit/" aria-label="ویرایش «{{ n.title }}»">{% icon "edit" %}</a>
+      <form method="post" action="/notices/{{ n.pk }}/edit/" data-confirm="این اعلان حذف شود؟">{% csrf_token %}<input type="hidden" name="a" value="delete"><button class="icon-btn" type="submit" aria-label="حذف «{{ n.title }}»" style="color:var(--danger)">{% icon "trash" %}</button></form>
+    </span>{% endif %}
+  </div>
+</article>
+{% empty %}
+<div class="card empty">{% icon "megaphone" %}<b>{% if tab == "archive" %}بایگانی خالی است{% elif tab == "drafts" %}پیش‌نویسی نیست{% else %}هنوز اعلانی روی تابلو نیست{% endif %}</b>
+  {% if manage and not tab %}اعلان شما برای همه‌ی ساکنین و نگهبان نمایش داده می‌شود.<br><a class="btn" href="/notices/new/">اولین اعلان</a>{% endif %}</div>
+{% endfor %}
+{% if manage %}<div style="height:72px" class="mobile-only"></div>{% endif %}
+{% endblock %}
+{% block fab %}{% if manage %}<a class="btn fab" href="/notices/new/">{% icon "plus" %}اعلان جدید</a>{% endif %}{% endblock %}

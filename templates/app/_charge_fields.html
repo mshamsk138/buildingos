@@ -1,0 +1,28 @@
+{% load ui %}
+<fieldset class="seg"><legend>نوع شارژ</legend>
+  <label><input type="radio" name="category" value="monthly"{% if form.category == "monthly" or not form.category %} checked{% endif %}><span>ماهانه</span></label>
+  <label><input type="radio" name="category" value="special"{% if form.category == "special" %} checked{% endif %}><span>خاص (مثلاً تعمیر آسانسور)</span></label>
+  <label><input type="radio" name="category" value="adjustment"{% if form.category == "adjustment" %} checked{% endif %}><span>اصلاحیه</span></label>
+</fieldset>
+<div class="fgrid">
+  <div class="field"><label for="c-period">دوره (سال/ماه شمسی)</label><input id="c-period" name="period" value="{{ form.period }}" required class="ltr" inputmode="numeric" placeholder="1405/07"></div>
+  <div class="field"><label for="c-title">عنوان</label><input id="c-title" name="title" value="{{ form.title|default:'' }}" maxlength="100" placeholder="خالی = «شارژ ماهانه» یا «شارژ خاص»"></div>
+  <div class="field"><label for="c-due">روز سررسید</label><input id="c-due" name="due_day" value="{{ form.due_day }}" inputmode="numeric"><div class="hint">روز چندم همان ماه</div></div>
+</div>
+<div class="field"><label for="c-method">روش محاسبه</label>
+  <select id="c-method" name="method">
+    <option value="formula"{% if form.method == "formula" %} selected{% endif %}>فرمول ساختمان: (ثابت + متراژ × نرخ) × ضریب — بدون مبلغ کل</option>
+    <option value="fixed"{% if form.method == "fixed" %} selected{% endif %}>مبلغ یکسان برای هر واحد</option>
+    <option value="area"{% if form.method == "area" %} selected{% endif %}>تقسیم مبلغ کل به نسبت متراژ × ضریب</option>
+    <option value="equal"{% if form.method == "equal" %} selected{% endif %}>تقسیم مساوی مبلغ کل بین واحدها</option>
+    <option value="residents"{% if form.method == "residents" %} selected{% endif %}>تقسیم مبلغ کل به نسبت تعداد نفرات</option>
+    <option value="custom"{% if form.method == "custom" %} selected{% endif %}>مبلغ دلخواه برای هر واحد (در پیش‌نمایش)</option>
+  </select></div>
+<div class="field"><label for="c-total">مبلغ (تومان)</label><input id="c-total" class="money" name="total" value="{{ form.total|default:'' }}" inputmode="numeric" autocomplete="off">
+  <div class="amount-words" data-words-for="c-total"></div>
+  <div class="hint">برای «یکسان» مبلغ هر واحد، برای روش‌های تقسیم مبلغ کل؛ برای فرمول خالی بگذارید.</div></div>
+<div class="fgrid">
+  <div class="field"><label for="c-kind">شامل واحدهای</label><select id="c-kind" name="kind"><option value="">همه</option><option value="res"{% if form.kind == "res" %} selected{% endif %}>فقط مسکونی</option><option value="com"{% if form.kind == "com" %} selected{% endif %}>فقط تجاری</option></select></div>
+  <div class="field" style="align-self:end"><label class="check"><input type="checkbox" name="skip_vacant" value="1"{% if form.skip_vacant %} checked{% endif %}> واحدهای خالی شارژ نشوند</label></div>
+</div>
+<div class="field"><label for="c-note">توضیح برای ساکنین (اختیاری)</label><input id="c-note" name="note" value="{{ form.note|default:'' }}" maxlength="200"></div>

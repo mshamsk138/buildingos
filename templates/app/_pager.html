@@ -1,0 +1,7 @@
+{% load ui %}{% if page.paginator.num_pages > 1 %}
+<nav class="pager" aria-label="صفحه‌بندی">
+  {% if page.has_previous %}<a class="btn sm secondary" href="{% qs page=page.previous_page_number %}">قبلی</a>{% endif %}
+  <span class="muted">صفحه‌ی {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+  {% if page.has_next %}<a class="btn sm secondary" href="{% qs page=page.next_page_number %}">بعدی</a>{% endif %}
+</nav>
+{% endif %}

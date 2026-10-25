@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}صدور شارژ جدید{% endblock %}
+{% block content %}
+<div style="max-width:760px">
+<div class="crumbs"><a href="/charges/">صدور شارژ</a> › جدید</div>
+<div class="page-head"><div><h1>صدور شارژ جدید</h1><div class="sub">مرحله‌ی ۱ از ۲ — تنظیمات. در مرحله‌ی بعد مبلغ هر واحد را می‌بینید و تأیید می‌کنید.</div></div></div>
+<form method="post" class="card">{% csrf_token %}
+  {% include "app/_charge_fields.html" %}
+  <div class="btn-row"><button class="btn" type="submit">پیش‌نمایش {% icon "chevron" "i-sm" %}</button><a class="btn ghost" href="/charges/">انصراف</a></div>
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "app/auth_base.html" %}
+{% block title %}بازیابی رمز{% endblock %}
+{% block auth %}
+<h1>بازیابی رمز</h1>
+<p class="tag">کد ۶ رقمی به موبایل ثبت‌شده‌ی شما پیامک می‌شود.</p>
+<form method="post" class="card">{% csrf_token %}
+  <div class="field"><label for="ph">شماره موبایل</label><input id="ph" name="phone" inputmode="tel" autocomplete="tel" required class="ltr" placeholder="09121234567"></div>
+  <button class="btn block" type="submit">ارسال کد</button>
+  <p class="xs muted mt">اگر پیامکی نرسید، از مدیر ساختمان بخواهید رمز موقت برایتان بسازد.</p>
+</form>
+<p class="small" style="text-align:center"><a href="/login/">بازگشت به ورود</a></p>
+{% endblock %}

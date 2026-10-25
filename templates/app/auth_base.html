@@ -1,0 +1,13 @@
+{% extends "app/base.html" %}{% load static ui %}
+{% block shell %}
+<div class="toasts" role="status" aria-live="polite">
+  {% for m in messages %}<div class="toast {{ m.tags }}"{% if m.tags == "error" %} role="alert"{% endif %}><span class="t">{{ m }}</span><button type="button" class="icon-btn" aria-label="بستن پیام">{% icon "x" %}</button></div>{% endfor %}
+</div>
+<main id="content" class="auth" tabindex="-1">
+  <div class="box">
+    <img class="logo logo-light" src="{% static 'brand/logo-512.png' %}" alt="لوگوی {{ BRAND_NAME_FA }}" width="112" height="112">
+    <img class="logo logo-dark" src="{% static 'brand/logo-on-dark-512.png' %}" alt="لوگوی {{ BRAND_NAME_FA }}" width="112" height="112">
+    {% block auth %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

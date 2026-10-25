@@ -1,0 +1,57 @@
+/* BuildingOS design tokens — تنها منبع رنگ، فاصله، شعاع، سایه، حرکت.
+   کنتراست‌ها برای WCAG 2.2 AA محاسبه شده‌اند (متن معمولی ≥ ۴.۵:۱).
+   آبی برند #249FEA روی سفید فقط ۲.۹:۱ است ⇒ فقط برای خطوط/تزئین؛ متن اطلاعاتی با --info. */
+@font-face{font-family:"Vazirmatn";src:url("../buildings/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+
+:root{
+  /* برند */
+  --brand-700:#075D45; --brand-600:#087B56; --brand-500:#42B765; --brand-50:#EAF7EF; --brand-blue:#249FEA; --brand-blue-50:#EAF5FE;
+  /* سطوح */
+  --bg:#F5F9F6; --surface:#FFFFFF; --surface-2:#F0F5F2; --surface-3:#E6EEEA; --overlay:rgba(9,26,20,.48);
+  --text:#183B32; --text-2:#55665F; --text-3:#6E7F78; --border:#E2EAE6; --border-strong:#C9D7D0;
+  --primary:var(--brand-600); --primary-hover:var(--brand-700); --on-primary:#FFFFFF; --primary-soft:var(--brand-50);
+  /* معنایی (متن روی زمینه‌ی کم‌رنگ هم‌خانواده ≥ ۴.۵:۱) */
+  --ok:#11734A; --ok-bg:#E3F4EA; --info:#1468A8; --info-bg:#E8F2FC; --warn:#8A5A00; --warn-bg:#FFF3D6;
+  --danger:#B42318; --danger-bg:#FDEBE9; --neutral:#55665F; --neutral-bg:#EEF2F0;
+  /* تایپوگرافی */
+  --font:"Vazirmatn",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;
+  --fs-xs:.75rem; --fs-sm:.875rem; --fs-md:1rem; --fs-lg:1.125rem; --fs-xl:1.375rem; --fs-2xl:1.75rem; --fs-3xl:2.25rem;
+  --lh:1.75; --lh-tight:1.35;
+  /* فاصله (پایه‌ی ۸ با مقادیر میانی) */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
+  /* شعاع، سایه، ارتفاع */
+  --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px; --r-full:999px;
+  --shadow-1:0 1px 2px rgba(15,45,35,.05),0 1px 3px rgba(15,45,35,.05);
+  --shadow-2:0 4px 16px rgba(15,45,35,.08);
+  --shadow-3:0 12px 32px rgba(15,45,35,.16);
+  --h-control:48px; --h-control-sm:40px; --h-topbar:64px; --h-bottomnav:68px; --w-sidebar:268px; --w-sidebar-mini:80px;
+  /* حرکت */
+  --ease:cubic-bezier(.2,.8,.2,1); --dur-1:120ms; --dur-2:200ms;
+  /* فوکوس */
+  --focus:#1468A8; --focus-ring:0 0 0 3px color-mix(in srgb,var(--focus) 35%,transparent);
+  color-scheme:light;
+}
+
+/* حالت تیره — طراحی‌شده (نه وارونه): سطوح سبزِ خیلی تیره، سبز روشن‌تر برای کنتراست */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0D1814; --surface:#14221D; --surface-2:#1A2B25; --surface-3:#22362E; --overlay:rgba(0,0,0,.6);
+  --text:#E4EFEA; --text-2:#A9BDB5; --text-3:#8FA49B; --border:#26392F; --border-strong:#34493F;
+  --primary:#46C58A; --primary-hover:#5ED29C; --on-primary:#062016; --primary-soft:#173A2B;
+  --ok:#6FD8A2; --ok-bg:#123224; --info:#8DC6F4; --info-bg:#132B40; --warn:#F2C66C; --warn-bg:#352A10;
+  --danger:#FF9E91; --danger-bg:#3A1A16; --neutral:#A9BDB5; --neutral-bg:#1F2F29;
+  --shadow-1:none; --shadow-2:0 4px 16px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.5);
+  --focus:#8DC6F4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1814; --surface:#14221D; --surface-2:#1A2B25; --surface-3:#22362E; --overlay:rgba(0,0,0,.6);
+  --text:#E4EFEA; --text-2:#A9BDB5; --text-3:#8FA49B; --border:#26392F; --border-strong:#34493F;
+  --primary:#46C58A; --primary-hover:#5ED29C; --on-primary:#062016; --primary-soft:#173A2B;
+  --ok:#6FD8A2; --ok-bg:#123224; --info:#8DC6F4; --info-bg:#132B40; --warn:#F2C66C; --warn-bg:#352A10;
+  --danger:#FF9E91; --danger-bg:#3A1A16; --neutral:#A9BDB5; --neutral-bg:#1F2F29;
+  --shadow-1:none; --shadow-2:0 4px 16px rgba(0,0,0,.35); --shadow-3:0 12px 32px rgba(0,0,0,.5);
+  --focus:#8DC6F4; color-scheme:dark}
+
+/* اندازه‌ی متن انتخابی کاربر */
+html{font-size:106.25%}
+html[data-size="lg"]{font-size:118.75%}
+html[data-size="xl"]{font-size:131.25%}
+@media (prefers-reduced-motion:reduce){:root{--dur-1:0ms;--dur-2:0ms}}

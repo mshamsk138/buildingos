@@ -1,0 +1,16 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}اعلان‌ها{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>اعلان‌ها</h1></div>
+  {% if unread_notifications %}<form method="post" class="actions">{% csrf_token %}<button class="btn sm secondary" type="submit">{% icon "check" "i-sm" %}همه خوانده شد</button></form>{% endif %}</div>
+<section class="card">
+  <ul class="list">
+  {% for n in page %}<li><a class="li" href="/notifications/{{ n.pk }}/">
+    <span class="lead-ic" style="{% if not n.read_at %}background:var(--primary-soft);color:var(--primary){% endif %}">{% if n.kind == "payment" %}{% icon "wallet" %}{% elif n.kind == "charge" or n.kind == "overdue" or n.kind == "due" %}{% icon "receipt" %}{% elif n.kind == "notice" %}{% icon "megaphone" %}{% elif n.kind == "ticket" %}{% icon "wrench" %}{% elif n.kind == "package" %}{% icon "package" %}{% else %}{% icon "bell" %}{% endif %}</span>
+    <span class="main"><span class="t" style="{% if n.read_at %}font-weight:600{% endif %}">{{ n.title|fa }}</span><span class="meta">{{ n.body|fa|truncatechars:90 }} · {{ n.created|jdt }}</span></span>
+    {% if not n.read_at %}<span class="badge badge-danger">جدید</span>{% endif %}</a></li>
+  {% empty %}<li class="empty" style="display:block">{% icon "bell" %}<b>اعلانی ندارید</b>شارژ جدید، پرداخت، اعلان ساختمان و پاسخ درخواست‌ها اینجا می‌آید.</li>{% endfor %}
+  </ul>
+</section>
+{% include "app/_pager.html" %}
+{% endblock %}

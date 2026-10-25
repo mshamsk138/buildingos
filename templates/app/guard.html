@@ -1,0 +1,37 @@
+{% extends "app/base.html" %}{% load ui %}
+{% block title %}نگهبانی{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>نگهبانی</h1><div class="sub">امروز {{ today|fa }} ورود · {{ today_out|fa }} خروج/تحویل</div></div></div>
+<div class="grid split">
+  <section class="card" aria-labelledby="g-new">
+    <div class="card-head"><h2 id="g-new">ثبت سریع</h2></div>
+    <form method="post" action="/guard/visit/">{% csrf_token %}
+      <fieldset class="seg"><legend>نوع</legend>
+        {% for k, l in kinds %}<label><input type="radio" name="kind" value="{{ k }}"{% if k == last_kind %} checked{% endif %}><span>{% if k == "package" %}{% icon "package" "i-sm" %}{% endif %}{{ l }}</span></label>{% endfor %}
+      </fieldset>
+      <div class="fgrid">
+        <div class="field"><label for="g-unit">واحد <span class="req">*</span></label>
+          <select id="g-unit" name="unit" required><option value="">انتخاب…</option>{% for u in units %}<option value="{{ u.pk }}">واحد {{ u.number }}{% if u.owner_name %} — {{ u.owner_name }}{% endif %}</option>{% endfor %}</select></div>
+        <div class="field"><label for="g-name">نام / فرستنده</label><input id="g-name" name="name" maxlength="100" autocomplete="off" placeholder="مثلاً پیک دیجی‌کالا"></div>
+      </div>
+      <div class="field"><label for="g-note">یادداشت (اختیاری)</label><input id="g-note" name="note" maxlength="150"></div>
+      <button class="btn block" type="submit">{% icon "check" %}ثبت</button>
+      <p class="xs muted mt">برای بسته، ساکنین واحد بلافاصله اعلان می‌گیرند.</p>
+    </form>
+  </section>
+  <div class="stack">
+    <section class="card" aria-labelledby="g-pk">
+      <div class="card-head"><h2 id="g-pk">{% icon "package" %} بسته‌های تحویل‌نشده</h2><span class="badge badge-warn right">{{ packages|length|fa }}</span></div>
+      <ul class="list">{% for v in packages %}<li><span class="main"><b>واحد {{ v.unit.number|fa }}</b><span class="meta">{{ v.name }} · {{ v.arrived|date:"H:i"|fa }}</span></span>
+        <form method="post" action="/guard/out/{{ v.pk }}/">{% csrf_token %}<button class="btn sm" type="submit" aria-label="تحویل بسته‌ی واحد {{ v.unit.number }}">تحویل شد</button></form></li>
+        {% empty %}<li class="muted small">بسته‌ای در انتظار نیست.</li>{% endfor %}</ul>
+    </section>
+    <section class="card" aria-labelledby="g-in">
+      <div class="card-head"><h2 id="g-in">داخل ساختمان</h2><span class="badge badge-info right">{{ inside|length|fa }}</span></div>
+      <ul class="list">{% for v in inside %}<li><span class="main"><b>{{ v.name }}</b><span class="meta">واحد {{ v.unit.number|fa }} · {{ v.get_kind_display }} · {{ v.arrived|date:"H:i"|fa }}</span></span>
+        <form method="post" action="/guard/out/{{ v.pk }}/">{% csrf_token %}<button class="btn sm secondary" type="submit" aria-label="ثبت خروج {{ v.name }}">خروج</button></form></li>
+        {% empty %}<li class="muted small">کسی داخل ساختمان ثبت نشده.</li>{% endfor %}</ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

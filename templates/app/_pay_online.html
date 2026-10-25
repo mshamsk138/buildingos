@@ -1,0 +1,13 @@
+{% load ui %}
+<dialog class="sheet" id="pay-online" aria-labelledby="po-h">
+  <div class="sheet-head"><h2 id="po-h">پرداخت آنلاین</h2><button type="button" class="icon-btn" data-close aria-label="بستن">{% icon "x" %}</button></div>
+  <div class="sheet-body">
+    <form method="post" action="/pay/online/">{% csrf_token %}<input type="hidden" name="u" value="{{ u.pk }}">
+      <div class="field"><label for="po-a">مبلغ (تومان)</label><input id="po-a" class="money" name="amount" inputmode="numeric" value="{{ st.balance }}" required>
+        <div class="amount-words" data-words-for="po-a"></div>
+        <div class="hint">کل بدهی: {{ st.balance|money }}. می‌توانید مبلغ کمتری هم بپردازید.</div></div>
+      <p class="xs muted">به درگاه بانک منتقل می‌شوید. پرداخت فقط بعد از تأیید بانک ثبت می‌شود.</p>
+      <button class="btn block" type="submit">{% icon "shield" %}رفتن به درگاه امن</button>
+    </form>
+  </div>
+</dialog>
